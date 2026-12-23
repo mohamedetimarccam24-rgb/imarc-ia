@@ -1,0 +1,2085 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IMARC IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        html, body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            width: 100%;
+            max-width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            position: relative;
+        }
+        .border-subtle { border-color: #262626; }
+        .glass-header {
+            background: rgba(10, 10, 10, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .composer-shell {
+            background: linear-gradient(180deg, rgba(23, 23, 23, 0.96) 0%, rgba(15, 15, 15, 0.99) 100%);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            min-height: 60px;
+            position: relative;
+            z-index: 45;
+            display: flex;
+            visibility: visible;
+            opacity: 1;
+        }
+        #user-input {
+            height: 40px;
+            min-height: 40px;
+            max-height: 120px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            pointer-events: auto;
+            user-select: text;
+            -webkit-user-select: text;
+            -webkit-touch-callout: default;
+            touch-action: manipulation;
+            display: block;
+        }
+        .action-pill {
+            transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .action-pill:active { transform: scale(0.95); }
+        .send-btn-glow {
+            box-shadow: 0 4px 18px rgba(255, 255, 255, 0.22);
+            transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+        .send-btn-glow:active:not(:disabled) { transform: scale(0.93); }
+        @keyframes floatSoft {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .hero-badge-float { animation: floatSoft 3.5s ease-in-out infinite; }
+        .edge-handle-bar {
+            position: fixed;
+            right: 0px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 5px;
+            height: 118px;
+            border-radius: 9999px 0 0 9999px;
+            background: rgba(255, 255, 255, 0.28);
+            z-index: 35;
+            touch-action: none;
+            cursor: grab;
+            transition: width 0.2s ease, background-color 0.2s ease, height 0.2s ease;
+        }
+        .edge-handle-bar:hover, .edge-handle-bar:active {
+            width: 7px;
+            height: 136px;
+            background: rgba(255, 255, 255, 0.65);
+        }
+        @keyframes searchBlink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.95); }
+        }
+        .thinking-blink {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #e4e4d8;
+            animation: searchBlink 0.75s ease-in-out infinite;
+        }
+        .thinking-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            background-color: #ffffff;
+        }
+        .prose-imarc {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 1.035rem;
+            line-height: 1.82;
+            letter-spacing: -0.011em;
+            color: #ececec;
+            width: 100%;
+            max-width: 100%;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            padding: 0.35rem 0;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        }
+        .prose-imarc > *:first-child { margin-top: 0; }
+        .prose-imarc h1 { color: #ffffff; font-size: 1.45rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.025em; margin-top: 1.35rem; margin-bottom: 0.65rem; }
+        .prose-imarc h2 { color: #ffffff; font-size: 1.24rem; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; margin-top: 1.25rem; margin-bottom: 0.55rem; }
+        .prose-imarc h3 { color: #ffffff; font-size: 1.08rem; font-weight: 600; line-height: 1.4; letter-spacing: -0.015em; margin-top: 1.1rem; margin-bottom: 0.45rem; }
+        .prose-imarc p { margin-bottom: 1.05rem; color: #ececec; }
+        .prose-imarc p:last-child { margin-bottom: 0; }
+        .prose-imarc strong { color: #ffffff; font-weight: 650; }
+        .prose-imarc em { color: #e4e4e7; font-style: italic; }
+        .prose-imarc ul, .prose-imarc ol { margin-left: 1.35rem; margin-bottom: 1.05rem; padding-left: 0.25rem; list-style-type: disc; }
+        .prose-imarc ol { list-style-type: decimal; }
+        .prose-imarc li { margin-bottom: 0.48rem; padding-left: 0.2rem; line-height: 1.76; }
+        .prose-imarc li::marker { color: #a1a1aa; font-weight: 600; }
+        .prose-imarc blockquote { border-left: 3px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.035); padding: 0.7rem 1rem; margin: 1rem 0; border-radius: 0 0.85rem 0.85rem 0; color: #d4d4d8; }
+        .prose-imarc hr { border: 0; border-top: 1px solid #262626; margin: 1.25rem 0; }
+        .prose-imarc a { color: #60a5fa; text-decoration: underline; text-underline-offset: 3px; }
+        .prose-imarc pre { background: #111111; border: 1px solid #262626; border-radius: 0.85rem; padding: 0.85rem 1rem; overflow-x: auto; margin: 0.9rem 0; font-size: 0.85rem; }
+        .prose-imarc code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.88em; }
+        .table-scroll-wrap {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 1.1rem 0;
+            border-radius: 0.85rem;
+            border: 1px solid #262626;
+        }
+        .prose-imarc table { width: 100%; min-width: 480px; border-collapse: collapse; margin: 0; font-size: 0.88rem; }
+        .prose-imarc th { background: #141414; color: #ffffff; font-weight: 600; text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #262626; white-space: nowrap; }
+        .prose-imarc td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #1f1f1f; color: #e4e4e7; vertical-align: top; }
+        .response-action-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.35rem;
+        }
+        .response-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.38rem 0.75rem;
+            border-radius: 9999px;
+            border: 1px solid #262626;
+            background: #141414;
+            color: #d4d4d8;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+        .response-action-btn:hover { background: #1f1f1f; color: #ffffff; }
+        .response-action-btn.is-active { background: #ffffff; border-color: #ffffff; color: #000000; }
+        .menu-two-bars { display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; width: 18px; }
+        .menu-two-bars span { display: block; height: 2px; background-color: currentColor; border-radius: 9999px; }
+        .menu-two-bars span:first-child { width: 18px; }
+        .menu-two-bars span:last-child { width: 12px; }
+    </style>
+</head>
+<body class="bg-black text-white flex overflow-hidden w-full h-[100dvh]">
+    <!-- Voile sombre pour fermer les panneaux latéraux -->
+    <div id="drawer-backdrop" onclick="closeAllDrawers()" class="hidden fixed inset-0 bg-black/70 z-40"></div>
+
+    <!-- Menu latéral gauche -->
+    <aside id="sidebar" style="left: 0; right: auto;" class="w-72 max-w-[82vw] bg-[#121212] border-r border-white/[0.06] flex flex-col justify-between transition-transform duration-300 -translate-x-full fixed inset-y-0 left-0 z-50 h-full shadow-2xl">
+        <div class="flex flex-col min-h-0 flex-1 overflow-y-auto">
+            <!-- En-tête épuré -->
+            <div class="px-3.5 pt-3.5 pb-2 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-full bg-white text-black font-bold text-[11px] flex items-center justify-center shadow-sm">IA</span>
+                    <span class="font-semibold tracking-wide text-sm text-white">IMARC IA</span>
+                </div>
+                <button type="button" onclick="toggleSidebar(false)" aria-label="Fermer le menu" class="w-8 h-8 rounded-lg hover:bg-white/[0.08] text-neutral-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Action principale : Nouvelle discussion -->
+            <div class="px-3 py-2 shrink-0">
+                <button type="button" onclick="newChat(); toggleSidebar(false);" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] text-white text-sm font-medium transition text-left">
+                    <i class="fa-regular fa-pen-to-square text-neutral-300 text-sm"></i>
+                    <span>Nouvelle discussion</span>
+                </button>
+            </div>
+
+            <!-- Discussions récentes (style minimaliste ChatGPT / Claude / Gemini) -->
+            <div class="px-3 pt-2 flex-1 min-h-0 flex flex-col">
+                <div class="px-2 pb-1.5 text-[11px] font-medium text-neutral-500">Récent</div>
+                <div id="recent-chats-list" class="space-y-0.5 overflow-y-auto flex-1 pb-2"></div>
+            </div>
+        </div>
+
+        <!-- Pied de page discret (comme sur les vraies apps) -->
+        <div id="owner-sidebar-footer" class="px-2.5 py-2.5 border-t border-white/[0.06] shrink-0 flex items-center justify-between gap-1 bg-[#121212]">
+            <button type="button" onclick="openSidebarFeature('personnaliser')" class="flex-1 flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-white/[0.07] text-xs font-medium text-neutral-300 hover:text-white transition text-left">
+                <i class="fa-solid fa-sliders text-[12px] text-neutral-400"></i>
+                <span>Paramètres</span>
+            </button>
+            <button type="button" id="sidebar-privacy-btn" onclick="openOwnerPinModal()" title="Confidentialité (Propriétaire)" aria-label="Confidentialité" class="w-9 h-9 rounded-lg hover:bg-white/[0.07] text-neutral-400 hover:text-emerald-400 flex items-center justify-center transition shrink-0">
+                <i class="fa-solid fa-lock text-xs"></i>
+            </button>
+        </div>
+    </aside>
+
+    <div id="edge-drawer-handle" role="button" tabindex="0" aria-label="Ouvrir le Cerveau central" title="Cerveau central IMARC IA" class="edge-handle-bar"></div>
+
+    <!-- Panneau latéral droit -->
+    <aside id="right-panel" style="left: auto; right: 0;" class="hidden w-72 max-w-[82vw] bg-neutral-950 border-l border-subtle flex flex-col justify-between transition-transform duration-300 translate-x-full fixed top-0 bottom-0 right-0 z-50 h-[100dvh] shadow-2xl">
+        <div class="flex flex-col min-h-0 flex-1 overflow-y-auto">
+            <div class="p-3.5 border-b border-subtle flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="w-1.5 h-4 rounded-full bg-white inline-block"></span>
+                    <span class="font-bold tracking-wide text-sm text-white">IMARC IA</span>
+                </div>
+                <button type="button" onclick="toggleRightPanel(false)" aria-label="Fermer" class="p-2 text-neutral-400 hover:text-white rounded-xl transition action-pill">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <div class="p-3.5 space-y-3">
+                <div class="p-3 rounded-2xl bg-neutral-900 border border-subtle space-y-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-white text-black flex items-center justify-center font-bold text-xs shrink-0"><i class="fa-solid fa-brain"></i></span>
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-xs text-white leading-tight">Cerveau central IMARC IA</h3>
+                            <p class="text-[11px] text-neutral-400 truncate">4 espaces spécialisés</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openCentralBrain('creation')" class="w-full py-2.5 px-3 rounded-xl bg-white text-black hover:bg-neutral-200 font-semibold text-xs flex items-center justify-center gap-1.5 send-btn-glow transition">
+                        <i class="fa-solid fa-brain"></i>
+                        <span>Ouvrir le Cerveau central</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="p-3 border-t border-subtle text-[11px] text-neutral-500 flex items-center justify-between shrink-0">
+            <span class="font-semibold text-white">IMARC IA</span>
+            <span>Cerveau central</span>
+        </div>
+    </aside>
+
+    <!-- Zone principale -->
+    <main id="main-workspace" class="flex-1 min-w-0 w-full flex flex-col h-full relative bg-black text-white">
+        <header class="h-16 shrink-0 border-b border-subtle glass-header flex items-center justify-between px-3 sm:px-6 w-full gap-2 sticky top-0 z-30">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button type="button" id="header-menu-btn" onclick="toggleSidebar()" aria-label="Ouvrir le menu" class="w-11 h-11 flex items-center justify-center bg-[#212121] hover:bg-[#2f2f2f] border border-white/[0.08] rounded-full text-white action-pill shrink-0">
+                    <span class="menu-two-bars" aria-hidden="true"><span></span><span></span></span>
+                </button>
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-full bg-white text-black font-bold text-xs tracking-tight flex items-center justify-center shadow-sm shrink-0">IA</span>
+                    <div class="min-w-0">
+                        <h1 class="font-bold tracking-wide text-base sm:text-xl whitespace-nowrap leading-tight text-white">IMARC IA</h1>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="relative">
+                    <button type="button" id="more-options-btn" onclick="toggleMoreMenu(event)" aria-label="Plus d'options" class="w-11 h-11 flex items-center justify-center bg-neutral-900 hover:bg-neutral-800 border border-subtle rounded-2xl text-white action-pill shrink-0">
+                        <i class="fa-solid fa-ellipsis-vertical text-base"></i>
+                    </button>
+                    <div id="more-options-menu" class="hidden absolute right-0 mt-2 w-56 bg-neutral-950 border border-subtle rounded-2xl p-1.5 shadow-2xl z-50 space-y-0.5">
+                        <button type="button" onclick="closeMoreMenu(); newChat();" class="w-full flex items-center gap-3 px-3.5 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-900 rounded-xl action-pill transition">
+                            <i class="fa-regular fa-pen-to-square text-neutral-400 w-4 text-center"></i>
+                            <span class="font-medium">Nouvelle discussion</span>
+                        </button>
+                        <button type="button" onclick="closeMoreMenu(); openCentralBrain('creation');" class="w-full flex items-center gap-3 px-3.5 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-900 rounded-xl action-pill transition">
+                            <i class="fa-solid fa-brain text-neutral-400 w-4 text-center"></i>
+                            <span class="font-medium">Cerveau central</span>
+                        </button>
+                        <div class="border-t border-subtle my-1"></div>
+                        <button type="button" onclick="closeMoreMenu(); clearCurrentConversationDisplay();" class="w-full flex items-center gap-3 px-3.5 py-2.5 text-left text-sm text-red-400 hover:bg-neutral-900 rounded-xl action-pill transition">
+                            <i class="fa-regular fa-trash-can w-4 text-center"></i>
+                            <span class="font-medium">Effacer la discussion</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Modale Confidentialité -->
+        <div id="api-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
+            <div class="bg-neutral-950 border border-subtle rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl text-white">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-lg">Confidentialité — Propriétaire</h3>
+                    <button type="button" onclick="toggleApiModal()" class="p-2 text-neutral-400 hover:text-white rounded-xl action-pill"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="bg-neutral-900 border border-subtle rounded-2xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Serveur IMARC IA</span>
+                        <span id="owner-api-status-badge" class="text-[11px] text-neutral-300 font-semibold">Vérification...</span>
+                    </div>
+                    <p class="text-[11px] text-neutral-400 leading-relaxed">
+                        Section réservée au propriétaire (code PIN). En production, vos clés sont protégées côté serveur.
+                    </p>
+                    <div class="space-y-1.5 pt-2 border-t border-subtle">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="owner-api-key-1-input" class="text-xs font-semibold text-white">Clé locale #1</label>
+                            <span id="owner-api-key-1-status" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-800 text-neutral-400">Non enregistrée</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input id="owner-api-key-1-input" type="password" autocomplete="off" placeholder="Clé Gemini (AIza...)..." class="flex-1 min-w-0 bg-neutral-950 border border-subtle focus:border-white rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+                            <button type="button" onclick="saveOwnerApiKey(1)" class="px-3 py-2 rounded-xl bg-white text-black hover:bg-neutral-200 text-xs font-bold shrink-0">OK</button>
+                            <button type="button" onclick="deleteOwnerApiKey(1)" title="Supprimer la clé #1" class="px-2.5 py-2 rounded-xl bg-neutral-800 hover:bg-red-900/70 text-neutral-300 hover:text-red-200 text-xs shrink-0"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5 pt-2 border-t border-subtle">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="owner-api-key-2-input" class="text-xs font-semibold text-white">Clé locale #2</label>
+                            <span id="owner-api-key-2-status" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-800 text-neutral-400">Non enregistrée</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input id="owner-api-key-2-input" type="password" autocomplete="off" placeholder="Clé de secours #2 (AIza...)..." class="flex-1 min-w-0 bg-neutral-950 border border-subtle focus:border-white rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+                            <button type="button" onclick="saveOwnerApiKey(2)" class="px-3 py-2 rounded-xl bg-white text-black hover:bg-neutral-200 text-xs font-bold shrink-0">OK</button>
+                            <button type="button" onclick="deleteOwnerApiKey(2)" title="Supprimer la clé #2" class="px-2.5 py-2 rounded-xl bg-neutral-800 hover:bg-red-900/70 text-neutral-300 hover:text-red-200 text-xs shrink-0"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                    <p id="owner-api-feedback" class="hidden text-[11px] rounded-xl px-3 py-2 bg-emerald-950/70 border border-emerald-500/40 text-emerald-200"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modale Premium -->
+        <div id="premium-modal" class="hidden fixed inset-0 bg-black/90 z-[70] flex items-center justify-center p-4 overflow-y-auto">
+            <div class="bg-neutral-950 border border-amber-500/40 rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-white my-auto">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-crown text-sm"></i>
+                        </span>
+                        <div>
+                            <h3 class="font-bold text-base leading-tight">IMARC IA Premium</h3>
+                            <span class="text-[11px] text-amber-300 font-semibold">2 000 FCFA / mois</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closePremiumModal()" class="p-2 text-neutral-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <!-- Étape 1 : Choix du moyen de paiement -->
+                <div id="premium-step-select" class="space-y-4">
+                    <p id="premium-modal-desc" class="text-xs text-neutral-300 leading-relaxed">
+                        Débloquez toute la puissance d'<strong>IMARC IA</strong> pour seulement <strong>2 000 FCFA par mois</strong>.
+                    </p>
+                    <div class="p-3.5 rounded-2xl bg-neutral-900 border border-subtle space-y-1.5 text-xs text-neutral-300">
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400"></i><span>Style <strong>Détaillé &amp; pro</strong> illimité</span></div>
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400"></i><span>Mode <strong>Professeur</strong> étape par étape</span></div>
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400"></i><span>Priorité dans le Cerveau central</span></div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">Choisir le moyen de paiement</div>
+                        <div class="grid grid-cols-2 gap-2" id="premium-payment-methods">
+                            <button type="button" data-method="Orange Money" onclick="selectPaymentMethod('Orange Money')" class="pay-method-btn px-2.5 py-2.5 rounded-2xl border border-amber-400 bg-amber-500/15 text-amber-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-mobile-screen-button"></i><span>Orange Money</span>
+                            </button>
+                            <button type="button" data-method="Wave" onclick="selectPaymentMethod('Wave')" class="pay-method-btn px-2.5 py-2.5 rounded-2xl border border-subtle bg-neutral-900 text-neutral-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-water"></i><span>Wave</span>
+                            </button>
+                            <button type="button" data-method="Moov / MTN Money" onclick="selectPaymentMethod('Moov / MTN Money')" class="pay-method-btn px-2.5 py-2.5 rounded-2xl border border-subtle bg-neutral-900 text-neutral-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-wallet"></i><span>Moov / MTN</span>
+                            </button>
+                            <button type="button" data-method="Mastercard" onclick="selectPaymentMethod('Mastercard')" class="pay-method-btn px-2.5 py-2.5 rounded-2xl border border-subtle bg-neutral-900 text-neutral-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-brands fa-cc-mastercard"></i><span>Mastercard</span>
+                            </button>
+                            <button type="button" data-method="Visa" onclick="selectPaymentMethod('Visa')" class="pay-method-btn px-2.5 py-2.5 rounded-2xl border border-subtle bg-neutral-900 text-neutral-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-brands fa-cc-visa"></i><span>Visa</span>
+                            </button>
+                            <button type="button" data-method="PayPal" onclick="selectPaymentMethod('PayPal')" class="pay-method-btn px-2.5 py-2.5 rounded-2xl border border-subtle bg-neutral-900 text-neutral-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-brands fa-paypal"></i><span>PayPal</span>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openPaymentCheckoutStep()" class="w-full py-3 rounded-full bg-amber-400 hover:bg-amber-300 text-black font-bold text-sm transition">
+                        Payer 2 000 FCFA / mois
+                    </button>
+                </div>
+
+                <!-- Étape 2 : Page de paiement dynamique -->
+                <div id="premium-step-checkout" class="hidden space-y-4">
+                    <div class="flex items-center justify-between text-xs">
+                        <button type="button" onclick="backToPaymentSelect()" class="text-neutral-400 hover:text-white flex items-center gap-1.5 font-medium">
+                            <i class="fa-solid fa-arrow-left"></i><span>Changer de moyen</span>
+                        </button>
+                        <span id="checkout-method-badge" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 font-semibold">Orange Money</span>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-neutral-900 border border-subtle flex items-center justify-between">
+                        <span class="text-xs text-neutral-400">Total à payer</span>
+                        <span class="text-sm font-bold text-white">2 000 FCFA / mois</span>
+                    </div>
+
+                    <div id="checkout-form-fields" class="space-y-3"></div>
+
+                    <p id="premium-payment-notice" class="hidden text-[11px] rounded-2xl px-3.5 py-2.5 bg-amber-950/60 border border-amber-500/40 text-amber-200 leading-relaxed"></p>
+
+                    <button type="button" onclick="submitPaymentCheckout()" class="w-full py-3 rounded-full bg-amber-400 hover:bg-amber-300 text-black font-bold text-sm transition">
+                        Confirmer le paiement
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modale Appareil photo -->
+        <div id="camera-modal" class="hidden fixed inset-0 bg-black/95 text-white z-50 flex flex-col justify-between p-4 sm:p-6">
+            <div class="flex items-center justify-between max-w-2xl w-full mx-auto">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-white text-black flex items-center justify-center font-bold text-xs"><i class="fa-solid fa-camera"></i></span>
+                    <div>
+                        <span class="font-bold tracking-wide text-base sm:text-lg block leading-tight">Appareil photo IMARC IA</span>
+                        <span id="camera-status-text" class="text-[11px] text-neutral-400">Caméra prête</span>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCameraModal()" class="px-4 py-2 rounded-full bg-neutral-900 border border-neutral-700 text-xs sm:text-sm font-semibold text-white">Fermer</button>
+            </div>
+            <div class="max-w-xl w-full mx-auto flex-1 flex flex-col justify-center space-y-4 my-3">
+                <div class="relative w-full aspect-[4/3] rounded-3xl bg-neutral-950 border border-neutral-800 overflow-hidden flex items-center justify-center">
+                    <video id="live-camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                    <div id="live-camera-fallback" class="hidden flex-col items-center text-center p-6 space-y-3">
+                        <p class="text-sm text-neutral-300">Ouverture de la caméra de l'appareil...</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center gap-3">
+                    <button type="button" onclick="switchCameraFacing()" class="px-4 py-2.5 rounded-full bg-neutral-900 border border-neutral-700 text-xs sm:text-sm font-semibold text-white">Retourner</button>
+                    <button type="button" onclick="captureCameraPhoto()" class="px-6 py-3 rounded-full bg-white text-black text-sm font-bold send-btn-glow">Prendre la photo</button>
+                </div>
+            </div>
+            <div class="text-center text-xs text-neutral-500">IMARC IA</div>
+        </div>
+
+        <!-- Overlay Cerveau central -->
+        <div id="central-brain-overlay" class="hidden fixed inset-0 bg-black text-white z-50 flex flex-col justify-between p-4 sm:p-6 overflow-y-auto">
+            <div class="flex items-center justify-between max-w-4xl w-full mx-auto pb-3 border-b border-subtle shrink-0 gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center font-bold text-sm shrink-0"><i class="fa-solid fa-brain"></i></span>
+                    <div class="min-w-0">
+                        <span class="font-bold tracking-wide text-base sm:text-lg block leading-tight">Cerveau central IMARC IA</span>
+                        <span class="text-[11px] text-neutral-400">Studio de création, documents, code et assistance</span>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCentralBrain()" class="px-4 py-2 rounded-full bg-neutral-900 border border-subtle text-xs sm:text-sm font-semibold text-white shrink-0">Fermer</button>
+            </div>
+            <div class="max-w-4xl w-full mx-auto flex-1 py-4 space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <button type="button" id="brain-tab-creation" onclick="selectBrainWorkspace('creation')" class="brain-pillar-card text-left p-3.5 rounded-2xl bg-white text-black border border-white transition space-y-1">
+                        <div class="font-bold text-xs sm:text-sm">1. Création</div>
+                        <div class="text-[11px] opacity-75">Jeux, apps &amp; sites</div>
+                    </button>
+                    <button type="button" id="brain-tab-documents" onclick="selectBrainWorkspace('documents')" class="brain-pillar-card text-left p-3.5 rounded-2xl bg-neutral-900 text-white border border-subtle transition space-y-1">
+                        <div class="font-bold text-xs sm:text-sm">2. Documents</div>
+                        <div class="text-[11px] text-neutral-400">Rapports &amp; courriers</div>
+                    </button>
+                    <button type="button" id="brain-tab-programmation" onclick="selectBrainWorkspace('programmation')" class="brain-pillar-card text-left p-3.5 rounded-2xl bg-neutral-900 text-white border border-subtle transition space-y-1">
+                        <div class="font-bold text-xs sm:text-sm">3. Programmation</div>
+                        <div class="text-[11px] text-neutral-400">Code &amp; interfaces</div>
+                    </button>
+                    <button type="button" id="brain-tab-assistant" onclick="selectBrainWorkspace('assistant')" class="brain-pillar-card text-left p-3.5 rounded-2xl bg-neutral-900 text-white border border-subtle transition space-y-1">
+                        <div class="font-bold text-xs sm:text-sm">4. Assistant</div>
+                        <div class="text-[11px] text-neutral-400">Plans &amp; exécution</div>
+                    </button>
+                </div>
+                <div class="bg-neutral-950 border border-subtle rounded-3xl p-4 sm:p-5 space-y-4">
+                    <div class="space-y-1">
+                        <h3 id="brain-workspace-question" class="font-bold text-base sm:text-xl text-white">Que souhaitez-vous créer ?</h3>
+                        <p id="brain-workspace-desc" class="text-xs text-neutral-400">1. Choisissez une catégorie • 2. Précisez votre idée • 3. Confirmez et lancez la création.</p>
+                    </div>
+                    <div id="brain-step-categories" class="space-y-2">
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">1. Choisir</div>
+                        <div id="brain-categories-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                    </div>
+                    <div id="brain-step-subcategories" class="hidden space-y-2">
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400" id="brain-subcategories-label">Choisir le genre</div>
+                        <div id="brain-subcategories-grid" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <form id="brain-workspace-form" onsubmit="executeBrainWorkspaceTask(event)" class="hidden space-y-3 pt-2 border-t border-subtle">
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">2. Préciser votre besoin</div>
+                        <div id="brain-selection-summary" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-900 border border-subtle text-xs text-emerald-300 font-medium"></div>
+                        <textarea id="brain-workspace-input" rows="3" placeholder="Décrivez précisément votre projet, le style visuel, les fonctionnalités souhaitées..." class="w-full bg-neutral-900 border border-subtle focus:border-white rounded-2xl px-4 py-3 text-xs sm:text-sm text-white focus:outline-none resize-none leading-relaxed"></textarea>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] text-neutral-500">IMARC IA conçoit un vrai projet complet, visuel et fonctionnel.</span>
+                            <button type="submit" id="brain-execute-btn" class="px-5 py-2.5 rounded-full bg-white text-black hover:bg-neutral-200 text-xs sm:text-sm font-bold shrink-0 send-btn-glow transition">Créer</button>
+                        </div>
+                    </form>
+                    <div id="brain-loading-box" class="hidden bg-neutral-900 border border-subtle rounded-2xl p-4 flex items-center gap-3 text-sm text-neutral-200">
+                        <span class="thinking-dot shrink-0"></span>
+                        <span id="brain-loading-text">Conception et assemblage du projet par IMARC IA...</span>
+                    </div>
+                    <div id="brain-workspace-result-box" class="hidden bg-neutral-900 border border-subtle rounded-3xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <h4 id="brain-artifact-title" class="font-bold text-sm text-white truncate">Création IMARC IA</h4>
+                                <p id="brain-artifact-meta" class="text-[11px] text-emerald-300">Projet prêt et testable ci-dessous</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="openArtifactFullscreen()" class="px-3 py-1.5 rounded-full bg-neutral-800 hover:bg-neutral-700 border border-subtle text-white text-xs font-semibold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-expand text-[11px]"></i><span>Plein écran</span>
+                                </button>
+                                <button type="button" onclick="downloadCurrentArtifact()" class="px-3.5 py-1.5 rounded-full bg-white text-black hover:bg-neutral-200 text-xs font-bold shrink-0">Télécharger</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 bg-neutral-950 p-1 rounded-2xl border border-subtle w-fit">
+                            <button type="button" id="brain-view-preview-btn" onclick="switchBrainResultTab('preview')" class="px-3.5 py-1.5 rounded-xl bg-white text-black text-xs font-bold transition">Aperçu</button>
+                            <button type="button" id="brain-view-code-btn" onclick="switchBrainResultTab('code')" class="px-3.5 py-1.5 rounded-xl text-neutral-300 hover:text-white text-xs font-semibold transition">Modifier le code</button>
+                        </div>
+                        <div id="brain-result-preview-pane" class="w-full">
+                            <iframe id="brain-inline-iframe" title="Aperçu" sandbox="allow-scripts allow-modals allow-forms" class="w-full h-[65vh] min-h-[420px] border border-subtle rounded-2xl bg-black"></iframe>
+                        </div>
+                        <div id="brain-result-code-pane" class="hidden space-y-2">
+                            <textarea id="brain-code-editor" spellcheck="false" class="w-full h-[55vh] min-h-[340px] bg-neutral-950 border border-subtle focus:border-white rounded-2xl p-3 text-xs font-mono text-emerald-200 focus:outline-none resize-y leading-relaxed"></textarea>
+                            <div class="flex items-center justify-end gap-2">
+                                <button type="button" onclick="applyEditedArtifactCode()" class="px-4 py-2 rounded-full bg-white text-black hover:bg-neutral-200 text-xs font-bold">Appliquer les modifications</button>
+                            </div>
+                        </div>
+                        <form id="brain-refine-form" onsubmit="refineBrainArtifact(event)" class="pt-2 border-t border-subtle flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <input id="brain-refine-input" type="text" placeholder="Modifier ce projet (ex: ajoute des questions, change la couleur...)" class="flex-1 min-w-0 bg-neutral-950 border border-subtle focus:border-white rounded-full px-4 py-2.5 text-xs text-white focus:outline-none">
+                            <button type="submit" id="brain-refine-btn" class="px-4 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-bold shrink-0">Modifier avec l'IA</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center text-xs text-neutral-500 pt-2">IMARC IA • Cerveau central</div>
+        </div>
+
+        <!-- Aperçu Plein écran du projet -->
+        <div id="artifact-fullscreen-modal" class="hidden fixed inset-0 bg-black z-[60] flex flex-col">
+            <div class="h-14 shrink-0 px-4 border-b border-subtle bg-neutral-950 flex items-center justify-between gap-2">
+                <span id="artifact-fullscreen-title" class="font-bold text-sm text-white truncate">Aperçu plein écran</span>
+                <button type="button" onclick="closeArtifactFullscreen()" class="px-4 py-1.5 rounded-full bg-white text-black text-xs font-bold shrink-0">Fermer</button>
+            </div>
+            <iframe id="artifact-fullscreen-iframe" title="Aperçu plein écran" sandbox="allow-scripts allow-modals allow-forms" class="w-full flex-1 border-0 bg-black"></iframe>
+        </div>
+
+        <!-- Modale latérale -->
+        <div id="sidebar-feature-modal" class="hidden fixed inset-0 bg-black text-white z-50 flex flex-col justify-between p-4 sm:p-6 overflow-y-auto">
+            <div class="flex items-center justify-between max-w-2xl w-full mx-auto pb-3 border-b border-subtle shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span id="sidebar-feature-icon" class="w-9 h-9 rounded-xl bg-white text-black flex items-center justify-center font-bold text-sm shrink-0"><i class="fa-regular fa-images"></i></span>
+                    <div>
+                        <span id="sidebar-feature-title" class="font-bold text-base sm:text-lg block leading-tight">Espace</span>
+                        <span id="sidebar-feature-subtitle" class="text-[11px] text-neutral-400">Espace IMARC IA</span>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSidebarFeatureModal()" class="px-4 py-2 rounded-full bg-neutral-900 border border-subtle text-xs sm:text-sm font-semibold text-white shrink-0">Fermer</button>
+            </div>
+            <div id="sidebar-feature-body" class="max-w-2xl w-full mx-auto flex-1 py-4 space-y-4"></div>
+            <div class="text-center text-xs text-neutral-500 pt-2">IMARC IA • Propriétaire : Mohamed Camara</div>
+        </div>
+
+        <!-- Fil de discussion -->
+        <div id="chat-container" class="flex-1 w-full overflow-y-auto overflow-x-hidden px-4 sm:px-8 py-6 space-y-8">
+            <div class="max-w-3xl mx-auto flex flex-col items-center justify-center min-h-[55vh] text-center space-y-5 px-2" id="welcome-screen">
+                <div class="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center mb-2 shadow-xl hero-badge-float font-bold text-2xl tracking-tight">IA</div>
+                <h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-white">IMARC</h2>
+                <p class="text-neutral-300 max-w-md text-sm sm:text-base leading-relaxed">
+                    Utilisez la barre <strong>Recherche</strong> ci-dessous pour poser vos questions à <strong>IMARC IA</strong>.
+                </p>
+            </div>
+        </div>
+
+        <!-- Zone de composition -->
+        <div class="p-3 sm:p-5 w-full shrink-0 relative z-40 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div class="max-w-3xl mx-auto w-full">
+                <div id="file-preview" class="hidden mb-3 p-2.5 bg-neutral-900 border border-subtle rounded-2xl inline-flex items-center gap-3 max-w-full shadow-sm">
+                    <img id="image-thumbnail" class="hidden w-14 h-14 object-cover rounded-xl border border-subtle shrink-0" alt="Aperçu">
+                    <div id="doc-icon" class="hidden w-12 h-12 rounded-xl bg-neutral-800 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-file text-neutral-300 text-lg"></i>
+                    </div>
+                    <span id="file-name" class="text-sm font-medium text-white truncate max-w-[180px] sm:max-w-[260px]">fichier.png</span>
+                    <button type="button" onclick="removeFile()" class="p-2 text-neutral-400 hover:text-white rounded-xl"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <div class="flex items-center gap-2 composer-shell border border-subtle rounded-full p-2 focus-within:border-neutral-500 transition w-full relative">
+                    <!-- Menu + -->
+                    <div id="plus-menu" class="hidden bottom-[72px] left-0 absolute bg-[#262626] rounded-[32px] p-3 shadow-[0_20px_50px_rgba(0,0,0,0.9)] z-50 min-w-[290px] space-y-1.5 border border-white/[0.06]">
+                        <button type="button" onclick="openCameraModal()" class="w-full flex items-center gap-4 px-2 py-2 text-left hover:bg-white/[0.08] rounded-full transition">
+                            <span class="w-11 h-11 rounded-full bg-[#3a3a3a] flex items-center justify-center shrink-0">
+                                <svg class="w-[21px] h-[21px] text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.2"/></svg>
+                            </span>
+                            <span class="font-medium text-[16px] text-white tracking-[-0.01em]">Appareil photo</span>
+                        </button>
+                        <button type="button" onclick="triggerGallerySelect()" class="w-full flex items-center gap-4 px-2 py-2 text-left hover:bg-white/[0.08] rounded-full transition">
+                            <span class="w-11 h-11 rounded-full bg-[#3a3a3a] flex items-center justify-center shrink-0">
+                                <svg class="w-[21px] h-[21px] text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-4.5-4.5a2 2 0 0 0-2.8 0L6 18"/></svg>
+                            </span>
+                            <span class="font-medium text-[16px] text-white tracking-[-0.01em]">Photos</span>
+                        </button>
+                        <button type="button" onclick="triggerDocumentSelect()" class="w-full flex items-center gap-4 px-2 py-2 text-left hover:bg-white/[0.08] rounded-full transition">
+                            <span class="w-11 h-11 rounded-full bg-[#3a3a3a] flex items-center justify-center shrink-0">
+                                <svg class="w-[21px] h-[21px] text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                            </span>
+                            <span class="font-medium text-[16px] text-white tracking-[-0.01em]">Fichiers</span>
+                        </button>
+                        <button type="button" onclick="closePlusMenu(); openSidebarFeature('personnaliser');" class="w-full flex items-center gap-4 px-2 py-2 text-left hover:bg-white/[0.08] rounded-full transition">
+                            <span class="w-11 h-11 rounded-full bg-[#3a3a3a] flex items-center justify-center shrink-0">
+                                <svg class="w-[21px] h-[21px] text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
+                            </span>
+                            <span class="font-medium text-[16px] text-white tracking-[-0.01em]">Plugins</span>
+                        </button>
+                        <button type="button" onclick="activateDeepAnalysis()" class="w-full flex items-center gap-4 px-2 py-2 text-left hover:bg-white/[0.08] rounded-full transition">
+                            <span class="w-11 h-11 rounded-full bg-[#3a3a3a] flex items-center justify-center shrink-0">
+                                <svg class="w-[21px] h-[21px] text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14 16 10"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="M12 2v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>
+                            </span>
+                            <span class="font-medium text-[16px] text-white tracking-[-0.01em]">Analyser plus en profondeur</span>
+                        </button>
+                    </div>
+
+                    <input type="file" id="file-input" accept="image/*" class="hidden" onchange="handleFileUpload(event)">
+                    <input type="file" id="doc-file-input" accept=".pdf,.doc,.docx,.txt,.csv,.json,.md,application/*" class="hidden" onchange="handleFileUpload(event)">
+                    <input type="file" id="camera-file-input" accept="image/*" capture="environment" class="hidden" onchange="handleFileUpload(event)">
+
+                    <button type="button" id="plus-btn" onclick="togglePlusMenu(event)" title="Ajouter" class="w-11 h-11 rounded-full bg-neutral-800 hover:bg-neutral-700 border border-subtle flex items-center justify-center shrink-0 text-white">
+                        <i class="fa-solid fa-plus text-lg"></i>
+                    </button>
+                    <textarea id="user-input" rows="1" placeholder="Recherche" class="flex-1 min-w-0 bg-transparent text-white placeholder-neutral-400 text-sm sm:text-base resize-none focus:outline-none py-2 px-2 leading-relaxed" onkeydown="handleKeyPress(event)"></textarea>
+                    <button type="button" id="mic-btn" onclick="toggleVoice()" title="Parler" class="w-10 h-10 rounded-full bg-neutral-900 hover:bg-neutral-800 border border-subtle text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-microphone text-sm"></i>
+                    </button>
+                    <button type="button" id="send-btn" onclick="sendMessage()" title="Envoyer" class="w-11 h-11 rounded-full bg-white text-black hover:bg-neutral-200 flex items-center justify-center send-btn-glow font-semibold shrink-0">
+                        <i class="fa-solid fa-arrow-up text-base"></i>
+                    </button>
+                </div>
+                <p class="text-[11px] sm:text-xs text-neutral-500 text-center mt-2">
+                    IMARC IA • Propriétaire : <span class="text-neutral-300 font-medium">Mohamed Camara</span>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modale Code PIN -->
+    <div id="owner-pin-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
+        <div class="bg-neutral-950 border border-subtle rounded-3xl max-w-xs w-full p-6 space-y-4 shadow-2xl text-white">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base">Confidentialité</h3>
+                <button type="button" onclick="closeOwnerPinModal()" class="p-2 text-neutral-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="owner-pin-form" class="space-y-3">
+                <input id="owner-pin-input" type="password" inputmode="numeric" maxlength="12" placeholder="Code PIN..." class="w-full bg-neutral-900 border border-subtle rounded-2xl px-4 py-2.5 text-center tracking-widest text-sm text-white focus:outline-none">
+                <p id="owner-pin-error" class="hidden text-xs text-red-400 text-center">Code PIN incorrect.</p>
+                <button type="submit" class="w-full py-2.5 rounded-2xl text-sm font-semibold bg-white text-black">Déverrouiller</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        /**
+         * Configuration & constantes d'IMARC IA
+         */
+        const BACKEND_API_URL = '/api/chat';
+        const GEMINI_MODEL = 'gemini-3-flash-preview';
+
+        const EMBEDDED_DECLARATIONS = '';
+        const STORAGE_HISTORY_KEY = 'imarc_saved_history_v1';
+        const STORAGE_THREADS_KEY = 'imarc_saved_threads_v1';
+        const STORAGE_DECLARATIONS_KEY = 'imarc_saved_declarations_v1';
+        const STORAGE_PREMIUM_KEY = 'imarc_user_premium_v1';
+        const FIXED_OWNER_PIN = '2230';
+        const STORAGE_API_KEY_1 = 'imarc_api_key_1';
+        const STORAGE_API_KEY_2 = 'imarc_api_key_2';
+        const API_KEY_DB_NAME = 'imarc_secure_config_v1';
+        const API_KEY_STORE_NAME = 'keys';
+        const apiKeyMemoryCache = { 1: '', 2: '' };
+
+        let isSending = false;
+        let conversationHistory = [];
+        let savedThreads = [];
+        let currentThreadId = null;
+        let userDeclarations = '';
+        let currentFile = null;
+        let currentFileBase64 = '';
+        let currentFileMime = '';
+        let currentFileDataUrl = '';
+        let lastSentImageBase64 = '';
+        let lastSentImageMime = '';
+        let cameraStream = null;
+        let cameraFacingMode = 'environment';
+        let activeRecognition = null;
+        let sharedSpeechRecognizer = null;
+        let currentBrainSpace = 'creation';
+        let currentGeneratedArtifact = null;
+        let currentBrainSelection = { category: '', subcategory: '' };
+        let pendingPremiumTone = '';
+        let selectedPaymentMethod = 'Orange Money';
+
+        const BRAIN_CONFIG = {
+            creation: {
+                question: 'Que souhaitez-vous créer ?',
+                desc: '1. Choisissez une catégorie • 2. Précisez votre idée • 3. Confirmez et lancez la création.',
+                categories: [
+                    { id: 'jeu-video', label: 'Jeu vidéo', icon: 'fa-gamepad', desc: 'Jeux visuels et jouables' },
+                    { id: 'application', label: 'Application', icon: 'fa-mobile-screen', desc: 'Apps web interactives' },
+                    { id: 'site-web', label: 'Site web', icon: 'fa-globe', desc: 'Sites modernes & complets' }
+                ]
+            },
+            documents: {
+                question: 'Quel document voulez-vous rédiger ?',
+                desc: 'Sélectionnez le type de document, précisez le contenu attendu et lancez la création.',
+                categories: [
+                    { id: 'cv', label: 'CV professionnel', icon: 'fa-id-card', desc: 'Mise en page moderne' },
+                    { id: 'lettre', label: 'Lettre / Courrier', icon: 'fa-envelope-open-text', desc: 'Motivation, officiel, demande' },
+                    { id: 'rapport', label: 'Rapport', icon: 'fa-file-lines', desc: 'Analyse, stage, activité' },
+                    { id: 'contrat', label: 'Contrat / Devis', icon: 'fa-file-signature', desc: 'Prestation, vente, accord' },
+                    { id: 'presentation', label: 'Présentation', icon: 'fa-display', desc: 'Slides structurées' },
+                    { id: 'facture', label: 'Facture', icon: 'fa-receipt', desc: 'Prête à imprimer' }
+                ]
+            },
+            programmation: {
+                question: 'Quel projet de programmation ?',
+                desc: 'Choisissez le type de programme, décrivez vos exigences techniques et confirmez.',
+                categories: [
+                    { id: 'web-app', label: 'Frontend / UI', icon: 'fa-code', desc: 'HTML, CSS, JS, React' },
+                    { id: 'api', label: 'API / Backend', icon: 'fa-server', desc: 'Node.js, Python, REST' },
+                    { id: 'script', label: 'Script & Automatisation', icon: 'fa-terminal', desc: 'Python, Bash, outils' },
+                    { id: 'bdd', label: 'Base de données', icon: 'fa-database', desc: 'SQL, modélisation, requêtes' },
+                    { id: 'debug', label: 'Correction / Optimisation', icon: 'fa-bug', desc: 'Audit et refactorisation' },
+                    { id: 'algorithme', label: 'Algorithme', icon: 'fa-diagram-project', desc: 'Logique & structures' }
+                ]
+            },
+            assistant: {
+                question: 'Quel type d’assistance souhaitez-vous ?',
+                desc: 'Choisissez votre domaine d’assistance, expliquez votre situation et lancez l’exécution.',
+                categories: [
+                    { id: 'plan', label: 'Plan d’action', icon: 'fa-list-check', desc: 'Étapes claires et datées' },
+                    { id: 'etudes', label: 'Aide aux études', icon: 'fa-graduation-cap', desc: 'Cours, révisions, exercices' },
+                    { id: 'business', label: 'Projet & Business', icon: 'fa-briefcase', desc: 'Stratégie, marketing, idées' },
+                    { id: 'recherche', label: 'Synthèse & Recherche', icon: 'fa-magnifying-glass', desc: 'Comparatifs et résumés' },
+                    { id: 'organisation', label: 'Organisation', icon: 'fa-calendar-days', desc: 'Planning, routines, productivité' },
+                    { id: 'redaction', label: 'Reformulation', icon: 'fa-pen-nib', desc: 'Correction et amélioration' }
+                ]
+            }
+        };
+
+        /** Échappe les caractères HTML pour éviter toute injection XSS. */
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        /** Vérifie si l'utilisateur a activé le statut Premium local. */
+        function isUserPremium() {
+            try { return localStorage.getItem(STORAGE_PREMIUM_KEY) === '1'; } catch (_) { return false; }
+        }
+
+        function openPremiumModal(toneName = '') {
+            pendingPremiumTone = toneName;
+            backToPaymentSelect();
+            document.getElementById('premium-modal')?.classList.remove('hidden');
+        }
+
+        function closePremiumModal() {
+            pendingPremiumTone = '';
+            backToPaymentSelect();
+            document.getElementById('premium-payment-notice')?.classList.add('hidden');
+            document.getElementById('premium-modal')?.classList.add('hidden');
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            document.querySelectorAll('#premium-payment-methods .pay-method-btn').forEach(btn => {
+                const active = btn.getAttribute('data-method') === method;
+                btn.className = active
+                    ? 'pay-method-btn px-2.5 py-2.5 rounded-2xl border border-amber-400 bg-amber-500/15 text-amber-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition'
+                    : 'pay-method-btn px-2.5 py-2.5 rounded-2xl border border-subtle bg-neutral-900 text-neutral-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition';
+            });
+            document.getElementById('premium-payment-notice')?.classList.add('hidden');
+        }
+
+        function openPaymentCheckoutStep() {
+            const selectStep = document.getElementById('premium-step-select');
+            const checkoutStep = document.getElementById('premium-step-checkout');
+            const badge = document.getElementById('checkout-method-badge');
+            const fields = document.getElementById('checkout-form-fields');
+            const notice = document.getElementById('premium-payment-notice');
+            if (notice) notice.classList.add('hidden');
+            if (badge) badge.textContent = selectedPaymentMethod;
+
+            if (fields) {
+                if (selectedPaymentMethod === 'Mastercard' || selectedPaymentMethod === 'Visa') {
+                    fields.innerHTML = `
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-neutral-400">Numéro de carte (${escapeHtml(selectedPaymentMethod)})</label>
+                            <input id="pay-card-number" type="text" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" class="w-full bg-neutral-900 border border-subtle focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="space-y-1">
+                                <label class="text-[11px] font-semibold text-neutral-400">Expiration</label>
+                                <input id="pay-card-exp" type="text" maxlength="5" placeholder="MM/AA" class="w-full bg-neutral-900 border border-subtle focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[11px] font-semibold text-neutral-400">CVC</label>
+                                <input id="pay-card-cvc" type="password" inputmode="numeric" maxlength="4" placeholder="123" class="w-full bg-neutral-900 border border-subtle focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                            </div>
+                        </div>
+                    `;
+                } else if (selectedPaymentMethod === 'PayPal') {
+                    fields.innerHTML = `
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-neutral-400">Adresse e-mail PayPal</label>
+                            <input id="pay-paypal-email" type="email" placeholder="votre-email@exemple.com" class="w-full bg-neutral-900 border border-subtle focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                        </div>
+                    `;
+                } else {
+                    fields.innerHTML = `
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-neutral-400">Numéro de téléphone (${escapeHtml(selectedPaymentMethod)})</label>
+                            <input id="pay-mobile-number" type="tel" inputmode="tel" placeholder="Ex : +223 70 00 00 00" class="w-full bg-neutral-900 border border-subtle focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                        </div>
+                    `;
+                }
+            }
+
+            selectStep?.classList.add('hidden');
+            checkoutStep?.classList.remove('hidden');
+        }
+
+        function backToPaymentSelect() {
+            document.getElementById('premium-step-checkout')?.classList.add('hidden');
+            document.getElementById('premium-step-select')?.classList.remove('hidden');
+            document.getElementById('premium-payment-notice')?.classList.add('hidden');
+        }
+
+        function submitPaymentCheckout() {
+            const notice = document.getElementById('premium-payment-notice');
+            if (notice) {
+                notice.innerHTML = `Demande de paiement de <strong>2 000 FCFA / mois</strong> via <strong>${escapeHtml(selectedPaymentMethod)}</strong> enregistrée. La passerelle marchande finalisera la transaction et activera <strong>Premium</strong> automatiquement dès confirmation.`;
+                notice.classList.remove('hidden');
+            }
+        }
+
+        function confirmPremiumUpgrade() { openPaymentCheckoutStep(); }
+
+        function ensureSearchBarUnlocked() {
+            const input = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            if (input) { input.disabled = false; input.readOnly = false; }
+            if (sendBtn) sendBtn.disabled = false;
+        }
+
+        function toggleSidebar(forceOpen) {
+            const sb = document.getElementById('sidebar');
+            const bd = document.getElementById('drawer-backdrop');
+            if (!sb) return;
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : sb.classList.contains('-translate-x-full');
+            sb.classList.toggle('-translate-x-full', !shouldOpen);
+            if (bd) bd.classList.toggle('hidden', !shouldOpen);
+        }
+
+        function toggleRightPanel(forceOpen) {
+            const rp = document.getElementById('right-panel');
+            const bd = document.getElementById('drawer-backdrop');
+            if (!rp) return;
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : rp.classList.contains('hidden');
+            if (shouldOpen) {
+                rp.classList.remove('hidden');
+                requestAnimationFrame(() => rp.classList.remove('translate-x-full'));
+            } else {
+                rp.classList.add('translate-x-full');
+                setTimeout(() => rp.classList.add('hidden'), 300);
+            }
+            if (bd) bd.classList.toggle('hidden', !shouldOpen);
+        }
+
+        function closeAllDrawers() {
+            document.getElementById('sidebar')?.classList.add('-translate-x-full');
+            const rp = document.getElementById('right-panel');
+            if (rp) {
+                rp.classList.add('translate-x-full');
+                rp.classList.add('hidden');
+            }
+            document.getElementById('drawer-backdrop')?.classList.add('hidden');
+        }
+
+        function togglePlusMenu(e) {
+            if (e) e.stopPropagation();
+            document.getElementById('plus-menu')?.classList.toggle('hidden');
+        }
+        function closePlusMenu() { document.getElementById('plus-menu')?.classList.add('hidden'); }
+        function toggleMoreMenu(e) {
+            if (e) e.stopPropagation();
+            document.getElementById('more-options-menu')?.classList.toggle('hidden');
+        }
+        function closeMoreMenu() { document.getElementById('more-options-menu')?.classList.add('hidden'); }
+
+        function activateDeepAnalysis() {
+            closePlusMenu();
+            const input = document.getElementById('user-input');
+            if (!input) return;
+            if (!/analyse\s+approfondie/i.test(input.value)) {
+                input.value = input.value.trim()
+                    ? `Analyse approfondie : ${input.value.trim()}`
+                    : 'Analyse approfondie : ';
+            }
+            input.focus();
+        }
+
+        function handleKeyPress(e) {
+            if (e && e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function clearCurrentConversationDisplay() {
+            const container = document.getElementById('chat-container');
+            if (!container) return;
+            conversationHistory = [];
+            currentThreadId = null;
+            try { localStorage.removeItem(STORAGE_HISTORY_KEY); } catch (_) {}
+            container.innerHTML = `
+                <div class="max-w-3xl mx-auto flex flex-col items-center justify-center min-h-[55vh] text-center space-y-5 px-2" id="welcome-screen">
+                    <div class="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center mb-2 shadow-xl hero-badge-float font-bold text-2xl tracking-tight">IA</div>
+                    <h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-white">IMARC</h2>
+                    <p class="text-neutral-300 max-w-md text-sm sm:text-base leading-relaxed">
+                        Utilisez la barre <strong>Recherche</strong> ci-dessous pour poser vos questions à <strong>IMARC IA</strong>.
+                    </p>
+                </div>
+            `;
+            renderRecentChatsList();
+        }
+
+        function renderRecentChatsList() {
+            const listEl = document.getElementById('recent-chats-list');
+            if (!listEl) return;
+            if (!savedThreads.length) {
+                listEl.innerHTML = '<p class="px-2 py-2 text-xs text-neutral-500">Aucune discussion enregistrée.</p>';
+                return;
+            }
+            listEl.innerHTML = savedThreads.map(t => `
+                <div class="group flex items-center justify-between gap-1 rounded-xl px-2.5 py-2 hover:bg-neutral-900 ${t.id === currentThreadId ? 'bg-neutral-900 text-white' : 'text-neutral-300'} transition">
+                    <button type="button" onclick="openSavedThread('${escapeHtml(t.id)}')" class="flex-1 min-w-0 text-left text-xs font-medium truncate">
+                        ${escapeHtml(t.title || 'Discussion')}
+                    </button>
+                    <button type="button" onclick="deleteSavedThread('${escapeHtml(t.id)}', event)" title="Supprimer" class="p-1 text-neutral-500 hover:text-red-400 shrink-0">
+                        <i class="fa-regular fa-trash-can text-[11px]"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function openSavedThread(id) {
+            const thread = savedThreads.find(t => t.id === id);
+            if (!thread) return;
+            currentThreadId = thread.id;
+            conversationHistory = Array.isArray(thread.messages) ? [...thread.messages] : [];
+            const container = document.getElementById('chat-container');
+            if (container) {
+                container.innerHTML = '';
+                conversationHistory.forEach(m => {
+                    if (m.role === 'user') appendUserMessage(m.content, '', '', '');
+                    else if (m.role === 'assistant') {
+                        const ui = createAssistantPlaceholder();
+                        renderMarkdownSafe(ui, m.content);
+                    }
+                });
+            }
+            try { localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(conversationHistory.slice(-50))); } catch (_) {}
+            renderRecentChatsList();
+            toggleSidebar(false);
+        }
+
+        function deleteSavedThread(id, e) {
+            if (e) e.stopPropagation();
+            savedThreads = savedThreads.filter(t => t.id !== id);
+            try { localStorage.setItem(STORAGE_THREADS_KEY, JSON.stringify(savedThreads)); } catch (_) {}
+            if (currentThreadId === id) clearCurrentConversationDisplay();
+            else renderRecentChatsList();
+        }
+
+        function saveAppState() {
+            try {
+                localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(conversationHistory.slice(-50)));
+                localStorage.setItem(STORAGE_DECLARATIONS_KEY, userDeclarations || '');
+                if (conversationHistory.length > 0) {
+                    const firstUser = conversationHistory.find(m => m.role === 'user');
+                    const title = String(firstUser?.content || 'Discussion').slice(0, 42);
+                    if (!currentThreadId) currentThreadId = `t_${Date.now()}`;
+                    const idx = savedThreads.findIndex(t => t.id === currentThreadId);
+                    const entry = { id: currentThreadId, title, messages: conversationHistory.slice(-50), updatedAt: Date.now() };
+                    if (idx >= 0) savedThreads[idx] = entry;
+                    else savedThreads.unshift(entry);
+                    savedThreads = savedThreads.slice(0, 30);
+                    localStorage.setItem(STORAGE_THREADS_KEY, JSON.stringify(savedThreads));
+                }
+                renderRecentChatsList();
+            } catch (_) {}
+        }
+
+        function loadAppState() {
+            try {
+                const savedDecl = localStorage.getItem(STORAGE_DECLARATIONS_KEY);
+                userDeclarations = (savedDecl !== null && savedDecl !== '') ? savedDecl : EMBEDDED_DECLARATIONS;
+
+                const savedTh = localStorage.getItem(STORAGE_THREADS_KEY);
+                if (savedTh) {
+                    const parsedTh = JSON.parse(savedTh);
+                    if (Array.isArray(parsedTh)) savedThreads = parsedTh;
+                }
+
+                const savedHist = localStorage.getItem(STORAGE_HISTORY_KEY);
+                if (savedHist) {
+                    const parsed = JSON.parse(savedHist);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        conversationHistory = parsed;
+                        document.getElementById('welcome-screen')?.remove();
+                        parsed.forEach(m => {
+                            if (m.role === 'user') {
+                                appendUserMessage(m.content, '', '', '');
+                            } else if (m.role === 'assistant') {
+                                const ui = createAssistantPlaceholder();
+                                renderMarkdownSafe(ui, m.content);
+                            }
+                        });
+                    }
+                }
+                renderRecentChatsList();
+            } catch (_) {}
+        }
+
+        function newChat() { clearCurrentConversationDisplay(); ensureSearchBarUnlocked(); }
+
+        function openApiKeyDb() {
+            return new Promise((resolve) => {
+                try {
+                    if (!('indexedDB' in window)) { resolve(null); return; }
+                    const req = indexedDB.open(API_KEY_DB_NAME, 1);
+                    req.onupgradeneeded = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains(API_KEY_STORE_NAME)) {
+                            db.createObjectStore(API_KEY_STORE_NAME);
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => resolve(null);
+                } catch (_) {
+                    resolve(null);
+                }
+            });
+        }
+
+        async function writeApiKeyToDb(slotKey, value) {
+            const db = await openApiKeyDb();
+            if (!db) return false;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(API_KEY_STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(API_KEY_STORE_NAME);
+                    if (value) store.put(value, slotKey);
+                    else store.delete(slotKey);
+                    tx.oncomplete = () => { db.close(); resolve(true); };
+                    tx.onerror = () => { db.close(); resolve(false); };
+                } catch (_) {
+                    try { db.close(); } catch (__) {}
+                    resolve(false);
+                }
+            });
+        }
+
+        async function readApiKeyFromDb(slotKey) {
+            const db = await openApiKeyDb();
+            if (!db) return '';
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(API_KEY_STORE_NAME, 'readonly');
+                    const req = tx.objectStore(API_KEY_STORE_NAME).get(slotKey);
+                    req.onsuccess = () => {
+                        const val = typeof req.result === 'string' ? req.result.trim() : '';
+                        db.close();
+                        resolve(val);
+                    };
+                    req.onerror = () => { db.close(); resolve(''); };
+                } catch (_) {
+                    try { db.close(); } catch (__) {}
+                    resolve('');
+                }
+            });
+        }
+
+        function getStoredApiKey(slot) {
+            const storageKey = slot === 1 ? STORAGE_API_KEY_1 : STORAGE_API_KEY_2;
+            try {
+                const fromLocal = (localStorage.getItem(storageKey) || '').trim();
+                if (fromLocal) {
+                    apiKeyMemoryCache[slot] = fromLocal;
+                    return fromLocal;
+                }
+            } catch (_) {}
+            return (apiKeyMemoryCache[slot] || '').trim();
+        }
+
+        async function hydrateStoredApiKeys() {
+            for (const slot of [1, 2]) {
+                const storageKey = slot === 1 ? STORAGE_API_KEY_1 : STORAGE_API_KEY_2;
+                let value = getStoredApiKey(slot);
+                if (!value) {
+                    const fromDb = await readApiKeyFromDb(storageKey);
+                    if (fromDb) {
+                        value = fromDb;
+                        apiKeyMemoryCache[slot] = fromDb;
+                        try { localStorage.setItem(storageKey, fromDb); } catch (_) {}
+                    }
+                } else {
+                    await writeApiKeyToDb(storageKey, value);
+                }
+            }
+            syncOwnerApiKeyInputs();
+            checkBackendHealth();
+        }
+
+        function maskApiKey(val) {
+            return !val ? '' : (val.length <= 8 ? '••••' : `${val.slice(0, 4)}••••${val.slice(-4)}`);
+        }
+
+        function showOwnerApiFeedback(msg, isError = false) {
+            const el = document.getElementById('owner-api-feedback');
+            if (!el) return;
+            el.className = isError
+                ? 'text-[11px] rounded-xl px-3 py-2 bg-red-950/70 border border-red-500/40 text-red-200'
+                : 'text-[11px] rounded-xl px-3 py-2 bg-emerald-950/70 border border-emerald-500/40 text-emerald-200';
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 3500);
+        }
+
+        async function checkBackendHealth() {
+            const badge = document.getElementById('owner-api-status-badge');
+            if (!badge) return;
+            try {
+                const healthUrl = BACKEND_API_URL.replace(/\/api\/chat\/?$/, '/health');
+                const res = await fetch(healthUrl);
+                const data = await res.json();
+                if (res.ok && data?.status === 'ok') {
+                    badge.textContent = `Serveur OK (${data.keysConfigured || 1} clé)`;
+                    badge.className = 'text-[11px] text-emerald-300 font-semibold';
+                    return;
+                }
+            } catch (_) {}
+            const localCount = [getStoredApiKey(1), getStoredApiKey(2)].filter(Boolean).length;
+            if (localCount > 0) {
+                badge.textContent = `Clés locales actives (${localCount})`;
+                badge.className = 'text-[11px] text-emerald-300 font-semibold';
+                return;
+            }
+            badge.textContent = 'Clé locale requise';
+            badge.className = 'text-[11px] text-amber-300 font-semibold';
+        }
+
+        function syncOwnerApiKeyInputs() {
+            const k1 = getStoredApiKey(1);
+            const k2 = getStoredApiKey(2);
+            const s1 = document.getElementById('owner-api-key-1-status');
+            const s2 = document.getElementById('owner-api-key-2-status');
+            if (s1) {
+                s1.textContent = k1 ? `Active (${maskApiKey(k1)})` : 'Non enregistrée';
+                s1.className = k1
+                    ? 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/40'
+                    : 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-800 text-neutral-400';
+            }
+            if (s2) {
+                s2.textContent = k2 ? `Active (${maskApiKey(k2)})` : 'Non enregistrée';
+                s2.className = k2
+                    ? 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/40'
+                    : 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-800 text-neutral-400';
+            }
+        }
+
+        async function saveOwnerApiKey(slot) {
+            const inp = document.getElementById(slot === 1 ? 'owner-api-key-1-input' : 'owner-api-key-2-input');
+            const val = inp ? inp.value.trim() : '';
+            if (!val) { showOwnerApiFeedback(`Veuillez saisir la clé #${slot}.`, true); return; }
+
+            const storageKey = slot === 1 ? STORAGE_API_KEY_1 : STORAGE_API_KEY_2;
+            apiKeyMemoryCache[slot] = val;
+
+            let savedLocal = false;
+            try {
+                localStorage.setItem(storageKey, val);
+                savedLocal = (localStorage.getItem(storageKey) || '').trim() === val;
+            } catch (_) {
+                savedLocal = false;
+            }
+
+            const savedDb = await writeApiKeyToDb(storageKey, val);
+            if (!savedLocal && !savedDb) {
+                showOwnerApiFeedback(`Impossible de sauvegarder la clé #${slot} de façon durable (stockage bloqué par le navigateur/application).`, true);
+                return;
+            }
+
+            if (inp) inp.value = '';
+            syncOwnerApiKeyInputs();
+            checkBackendHealth();
+            showOwnerApiFeedback(`Clé locale #${slot} enregistrée de façon durable.`);
+        }
+
+        async function deleteOwnerApiKey(slot) {
+            const storageKey = slot === 1 ? STORAGE_API_KEY_1 : STORAGE_API_KEY_2;
+            apiKeyMemoryCache[slot] = '';
+            try { localStorage.removeItem(storageKey); } catch (_) {}
+            await writeApiKeyToDb(storageKey, '');
+            syncOwnerApiKeyInputs();
+            checkBackendHealth();
+            showOwnerApiFeedback(`Clé locale #${slot} supprimée.`);
+        }
+
+        function triggerGallerySelect() { closePlusMenu(); document.getElementById('file-input')?.click(); }
+        function triggerDocumentSelect() { closePlusMenu(); document.getElementById('doc-file-input')?.click(); }
+
+        function handleFileUpload(event) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            currentFile = file;
+            currentFileMime = file.type || 'application/octet-stream';
+            document.getElementById('file-name').textContent = file.name;
+            document.getElementById('file-preview').classList.remove('hidden');
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const res = String(ev.target?.result || '');
+                currentFileDataUrl = res;
+                const commaIdx = res.indexOf(',');
+                currentFileBase64 = commaIdx >= 0 ? res.slice(commaIdx + 1) : '';
+                if (currentFileMime.startsWith('image/')) {
+                    const img = document.getElementById('image-thumbnail');
+                    img.src = res;
+                    img.classList.remove('hidden');
+                    document.getElementById('doc-icon').classList.add('hidden');
+                } else {
+                    document.getElementById('image-thumbnail').classList.add('hidden');
+                    document.getElementById('doc-icon').classList.remove('hidden');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeFile() {
+            currentFile = null; currentFileBase64 = ''; currentFileMime = ''; currentFileDataUrl = '';
+            document.getElementById('file-preview')?.classList.add('hidden');
+            const img = document.getElementById('image-thumbnail');
+            if (img) { img.src = ''; img.classList.add('hidden'); }
+            document.getElementById('doc-icon')?.classList.add('hidden');
+            ['file-input', 'doc-file-input', 'camera-file-input'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = '';
+            });
+        }
+
+        async function openCameraModal() {
+            closePlusMenu();
+            document.getElementById('camera-modal')?.classList.remove('hidden');
+            const video = document.getElementById('live-camera-video');
+            try {
+                if (cameraStream) cameraStream.getTracks().forEach(t => t.stop());
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: cameraFacingMode }, audio: false });
+                if (video) { video.srcObject = cameraStream; video.classList.remove('hidden'); }
+                document.getElementById('live-camera-fallback')?.classList.add('hidden');
+            } catch (_) {
+                video?.classList.add('hidden');
+                document.getElementById('live-camera-fallback')?.classList.remove('hidden');
+                document.getElementById('camera-file-input')?.click();
+            }
+        }
+
+        function closeCameraModal() {
+            if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+            document.getElementById('camera-modal')?.classList.add('hidden');
+        }
+
+        function switchCameraFacing() {
+            cameraFacingMode = cameraFacingMode === 'environment' ? 'user' : 'environment';
+            openCameraModal();
+        }
+
+        function captureCameraPhoto() {
+            const video = document.getElementById('live-camera-video');
+            if (!video || !video.videoWidth) { closeCameraModal(); return; }
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+            currentFile = { name: `photo-imarc-${Date.now()}.jpg` };
+            currentFileMime = 'image/jpeg';
+            currentFileDataUrl = dataUrl;
+            currentFileBase64 = dataUrl.split(',')[1] || '';
+            document.getElementById('file-name').textContent = currentFile.name;
+            const img = document.getElementById('image-thumbnail');
+            img.src = dataUrl; img.classList.remove('hidden');
+            document.getElementById('doc-icon').classList.add('hidden');
+            document.getElementById('file-preview').classList.remove('hidden');
+            closeCameraModal();
+        }
+
+        function getOrCreateSpeechRecognizer() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) return null;
+            if (!sharedSpeechRecognizer) {
+                sharedSpeechRecognizer = new SpeechRec();
+                sharedSpeechRecognizer.lang = 'fr-FR';
+                sharedSpeechRecognizer.interimResults = false;
+            }
+            return sharedSpeechRecognizer;
+        }
+
+        async function toggleVoice() {
+            const micBtn = document.getElementById('mic-btn');
+            const input = document.getElementById('user-input');
+            const rec = getOrCreateSpeechRecognizer();
+            if (!rec) { input?.focus(); return; }
+            if (activeRecognition) { try { activeRecognition.stop(); } catch (_) {} activeRecognition = null; micBtn?.classList.remove('bg-white', 'text-black'); return; }
+            activeRecognition = rec;
+            micBtn?.classList.add('bg-white', 'text-black');
+            rec.onresult = (ev) => {
+                const transcript = ev.results?.[0]?.[0]?.transcript || '';
+                if (input && transcript) input.value = (input.value ? input.value + ' ' : '') + transcript;
+            };
+            rec.onend = () => { activeRecognition = null; micBtn?.classList.remove('bg-white', 'text-black'); };
+            rec.onerror = () => { activeRecognition = null; micBtn?.classList.remove('bg-white', 'text-black'); };
+            try { rec.start(); } catch (_) { activeRecognition = null; micBtn?.classList.remove('bg-white', 'text-black'); }
+        }
+
+        function speakResponseText(text, btn) {
+            if (!window.speechSynthesis) return;
+            if (btn?.classList.contains('is-active')) { window.speechSynthesis.cancel(); btn.classList.remove('is-active'); return; }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(String(text || '').replace(/[#*`_]/g, ''));
+            utter.lang = 'fr-FR';
+            btn?.classList.add('is-active');
+            utter.onend = () => btn?.classList.remove('is-active');
+            window.speechSynthesis.speak(utter);
+        }
+
+        function copyResponseText(text, btn) {
+            const val = String(text || '');
+            const ta = document.createElement('textarea');
+            ta.value = val;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (_) {}
+            document.body.removeChild(ta);
+            if (btn) {
+                const old = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i><span>Copié</span>';
+                setTimeout(() => { btn.innerHTML = old; }, 1400);
+            }
+        }
+
+        function appendUserMessage(text, dataUrl, fileName, mime) {
+            document.getElementById('welcome-screen')?.remove();
+            const container = document.getElementById('chat-container');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'max-w-3xl mx-auto flex justify-end';
+            const bubble = document.createElement('div');
+            bubble.className = 'bg-neutral-900 border border-subtle rounded-3xl px-4 py-3 max-w-[85%] text-sm sm:text-base text-white space-y-2 shadow-sm';
+            if (dataUrl && mime?.startsWith('image/')) {
+                const img = document.createElement('img');
+                img.src = dataUrl; img.alt = fileName || 'Image'; img.className = 'max-h-56 rounded-2xl border border-subtle object-cover';
+                bubble.appendChild(img);
+            } else if (fileName) {
+                bubble.innerHTML += `<div class="text-xs text-neutral-300 bg-neutral-950 border border-subtle rounded-xl px-3 py-1.5 inline-flex items-center gap-2"><i class="fa-solid fa-file"></i><span>${escapeHtml(fileName)}</span></div>`;
+            }
+            if (text) {
+                const p = document.createElement('p');
+                p.className = 'whitespace-pre-wrap break-words leading-relaxed m-0';
+                p.textContent = text;
+                bubble.appendChild(p);
+            }
+            wrapper.appendChild(bubble);
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function createAssistantPlaceholder() {
+            const container = document.getElementById('chat-container');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'max-w-3xl mx-auto flex flex-col items-start space-y-2';
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'prose-imarc';
+            contentDiv.innerHTML = '<span class="thinking-blink"><span class="thinking-dot"></span><span>Recherche en cours...</span></span>';
+            wrapper.appendChild(contentDiv);
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+            return { wrapper, contentDiv };
+        }
+
+        function renderMarkdownSafe(assistantUi, rawText) {
+            const text = String(rawText || '');
+            assistantUi.contentDiv.innerHTML = window.marked?.parse
+                ? window.marked.parse(text)
+                : `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>`;
+            assistantUi.contentDiv.querySelectorAll('table').forEach((tbl) => {
+                if (tbl.parentElement?.classList.contains('table-scroll-wrap')) return;
+                const wrap = document.createElement('div');
+                wrap.className = 'table-scroll-wrap';
+                tbl.parentNode.insertBefore(wrap, tbl);
+                wrap.appendChild(tbl);
+            });
+            const bar = document.createElement('div');
+            bar.className = 'response-action-bar';
+            const readBtn = document.createElement('button');
+            readBtn.type = 'button'; readBtn.className = 'response-action-btn';
+            readBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i><span>Lire</span>';
+            readBtn.onclick = () => speakResponseText(text, readBtn);
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button'; copyBtn.className = 'response-action-btn';
+            copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i><span>Copier</span>';
+            copyBtn.onclick = () => copyResponseText(text, copyBtn);
+            bar.appendChild(readBtn); bar.appendChild(copyBtn);
+            assistantUi.wrapper.appendChild(bar);
+        }
+
+        /** Récupère les instructions système spécifiques au style de réponse choisi. */
+        function getToneSystemDirective() {
+            let prefs = {};
+            try { prefs = JSON.parse(localStorage.getItem('imarc_user_prefs_v1') || '{}'); } catch (_) {}
+            const tone = prefs.tone || 'Direct & clair';
+            const lang = prefs.lang || 'Français';
+            const name = prefs.name ? `L'utilisateur s'appelle ${prefs.name}. ` : '';
+
+            const directives = {
+                'Direct & clair':
+                    'STYLE ACTIF : DIRECT & CLAIR (Standard). Va droit au but en 1 à 3 phrases courtes ou quelques puces ultra-concises. Zéro blabla, zéro introduction longue, réponse immédiatement exploitable.',
+                'Amical & simple':
+                    'STYLE ACTIF : AMICAL & SIMPLE (Standard). Parle avec chaleur, naturel et bienveillance, comme un ami qui explique simplement. Utilise des mots de tous les jours, un ton détendu et des exemples très faciles à comprendre.',
+                'Détaillé & pro':
+                    'STYLE ACTIF : DÉTAILLÉ & PRO (PREMIUM). Produis une réponse d\'expert très complète et soigneusement structurée : 1) Résumé exécutif court, 2) Analyse détaillée avec sous-titres clairs (## / ###) et listes ordonnées, 3) Tableau comparatif ou récapitulatif en Markdown dès que c\'est pertinent, 4) Recommandations concrètes, pièges à éviter et plan d\'action prêt à appliquer. Ton professionnel, rigoureux et à très forte valeur ajoutée.',
+                'Professeur':
+                    'STYLE ACTIF : PROFESSEUR (PREMIUM). Adopte la méthode d\'un excellent enseignant étape par étape : 1) Rappel clair des bases / objectif, 2) Explication progressive découpée en étapes numérotées, 3) Exemples concrets et analogies simples pour bien visualiser, 4) Points clés à retenir / astuces pour ne pas se tromper, 5) Petit exercice ou question de vérification à la fin pour confirmer la compréhension.'
+            };
+
+            return `${name}Langue obligatoire : ${lang}.\n${directives[tone] || directives['Direct & clair']}`;
+        }
+
+        /** Appelle le backend puis bascule sur l'API Gemini avec backoff exponentiel. */
+        async function callIMARCEngine(promptText, base64Data, mimeType, fileName = '') {
+            const cleanPrompt = String(promptText || '').trim();
+            if (!cleanPrompt && !base64Data) {
+                return 'Coucou ! Écris-moi ta question ou ce dont tu as besoin.';
+            }
+
+            // S'assure que les clés stockées dans IndexedDB / localStorage sont bien chargées avant l'appel
+            await hydrateStoredApiKeys();
+
+            let currentPrefs = {};
+            try { currentPrefs = JSON.parse(localStorage.getItem('imarc_user_prefs_v1') || '{}'); } catch (_) {}
+            const activeTone = currentPrefs.tone || 'Direct & clair';
+            const toneDirective = getToneSystemDirective();
+            const wantsLong = activeTone === 'Détaillé & pro' || activeTone === 'Professeur' || /(d[ée]taill|long|approfondi|complet|explique.*tout)/i.test(cleanPrompt);
+
+            try {
+                const res = await fetch(BACKEND_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prompt: cleanPrompt,
+                        history: conversationHistory.slice(-8, -1),
+                        base64Data,
+                        mimeType,
+                        wantsLong,
+                        tone: activeTone,
+                        toneDirective
+                    })
+                });
+                const data = await res.json().catch(() => null);
+                if (res.ok && data?.reply) {
+                    return data.reply;
+                }
+            } catch (_) {}
+
+            const keysToTry = [getStoredApiKey(1), getStoredApiKey(2)].filter(Boolean);
+            const systemText =
+                'Tu es IMARC IA, créé par Mohamed Camara. ' +
+                'NE te présente PAS et NE mentionne PAS ton créateur à chaque message (uniquement si on te le demande). ' +
+                'En français familier, "cv" ou "Cv" seul signifie "ça va ?" (salutation), et PAS un Curriculum Vitae. ' +
+                'Quand l\'utilisateur envoie une photo ou un document, traite-le et résous-le directement étape par étape.\n\n' +
+                toneDirective +
+                (userDeclarations ? `\n\nInstructions permanentes de l'utilisateur :\n${userDeclarations}` : '');
+
+            const localErrors = [];
+            for (const apiKey of keysToTry) {
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const parts = [];
+                const effectiveBase64 = base64Data || lastSentImageBase64;
+                const effectiveMime = mimeType || lastSentImageMime;
+                if (cleanPrompt) parts.push({ text: cleanPrompt });
+                if (effectiveBase64 && effectiveMime && effectiveMime.startsWith('image/')) {
+                    parts.push({ inlineData: { mimeType: effectiveMime, data: effectiveBase64 } });
+                }
+                if (!cleanPrompt && effectiveBase64) {
+                    parts.push({ text: 'Analyse et résous complètement cette image étape par étape.' });
+                }
+
+                const payload = {
+                    systemInstruction: { parts: [{ text: systemText }] },
+                    contents: [
+                        ...conversationHistory.slice(-8, -1).map(m => ({
+                            role: m.role === 'assistant' ? 'model' : 'user',
+                            parts: [{ text: String(m.content || '') }]
+                        })),
+                        { role: 'user', parts }
+                    ]
+                };
+
+                let delay = 1000;
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    try {
+                        const res = await fetch(endpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        const data = await res.json().catch(() => null);
+                        const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+                        if (res.ok && reply) return reply;
+                        if (res.status === 429 && attempt < 2) {
+                            await new Promise(r => setTimeout(r, delay));
+                            delay *= 2;
+                            continue;
+                        }
+                        localErrors.push(data?.error?.message || `HTTP ${res.status}`);
+                        break;
+                    } catch (err) {
+                        if (attempt < 2) {
+                            await new Promise(r => setTimeout(r, delay));
+                            delay *= 2;
+                            continue;
+                        }
+                        localErrors.push(err?.message || 'Erreur réseau');
+                    }
+                }
+            }
+
+            const lower = cleanPrompt.toLowerCase();
+            if (!cleanPrompt && base64Data) {
+                return `J'ai bien reçu ton fichier${fileName ? ` (${fileName})` : ''}. Que veux-tu que j'en fasse ?`;
+            }
+            if (/^(cc|coucou|salut|bjr|bonjour|bonsoir|salam)\b/.test(lower)) {
+                if (activeTone === 'Amical & simple') {
+                    return 'Coucou ! 😊 Super content de te retrouver ! Comment tu vas aujourd’hui ? Dis-moi tout, je suis là pour t’aider.';
+                }
+                if (activeTone === 'Détaillé & pro') {
+                    return `### Bonjour et bienvenue\n\nMerci pour votre message. Je suis **IMARC IA (Mode Détaillé & Pro — Premium)**, prêt à vous accompagner avec des analyses structurées.\n\n**Ce que je peux faire pour vous :**\n- Rédiger des rapports, plans d’action et synthèses professionnelles\n- Comparer des options avec des tableaux clairs\n- Résoudre des problèmes complexes étape par étape\n\n*Indiquez votre objectif précis pour commencer.*`;
+                }
+                if (activeTone === 'Professeur') {
+                    return `### Bonjour, prêt pour apprendre ?\n\nBienvenue dans le **Mode Professeur (Premium)** ! Ici, on avance **étape par étape** avec des explications simples, des exemples concrets et des résumés.\n\n1. **Quel sujet** veux-tu étudier ou comprendre aujourd’hui ?\n2. **Quel est ton niveau** (débutant, intermédiaire, avancé) ?\n\nDis-moi tout et on démarre !`;
+                }
+                return 'Bonjour ! Comment puis-je vous aider ?';
+            }
+            if (/(tu vas bien|tu va bien|ça va|ca va|comment vas[- ]tu|\bcv\b\??)/.test(lower)) {
+                if (activeTone === 'Amical & simple') {
+                    return 'Ouiii, ça va super bien merci ! 😄 Et toi alors, la forme ? Raconte-moi, je peux t’aider sur quoi ?';
+                }
+                if (activeTone === 'Détaillé & pro') {
+                    return `### État du service : Opérationnel\n\nJe vais très bien, merci de demander. Je suis en **mode Détaillé & Pro (Premium)** et entièrement disponible.\n\n| Élément | Statut |\n| :--- | :--- |\n| Assistance structurée | Active |\n| Analyse & tableaux | Prêts |\n| Prochaine étape | En attente de votre demande |\n\n*Partagez votre sujet, vos contraintes et l’objectif visé afin que je vous fournisse une réponse complète.*`;
+                }
+                if (activeTone === 'Professeur') {
+                    return `### Tout va très bien, merci !\n\nRavie de te retrouver en **mode Professeur (Premium)**.\n\n- **Petite astuce de français :** *"Cv"* est l’abréviation familière de *"ça va ?"*. On l’utilise entre amis, tandis qu’en contexte formel on préfère *"Comment allez-vous ?"*.\n\n**Question pour toi :** Quel sujet ou exercice veux-tu qu’on travaille ensemble aujourd’hui ?`;
+                }
+                return 'Je vais bien, merci. En quoi puis-je vous aider ?';
+            }
+            if (/(propri[ée]taire|cr[ée]ateur|qui t.*a cr[ée][ée])/.test(lower)) {
+                return 'Mon seul créateur et propriétaire est Mohamed Camara.';
+            }
+            if (keysToTry.length > 0 && localErrors.length > 0) {
+                return `Erreur API Gemini : **${escapeHtml(localErrors[0])}**.\n\nVérifie que ta clé enregistrée dans **Confidentialité** est valide.`;
+            }
+            return 'Aucune clé API trouvée après le rechargement. Ouvre le menu (≡) → **cadenas (Confidentialité)** → code PIN `2230` pour enregistrer ta clé API Gemini.\n\n*(Note : si tu utilises l\'aperçu intégré `Preview`, cet environnement peut réinitialiser le stockage local à chaque mise à jour du fichier. En ouvrant le fichier `index.html` directement dans Chrome/Safari ou en le déployant sur un serveur, la clé reste conservée.)*';
+        }
+
+        function openOwnerPinModal() {
+            closeAllDrawers();
+            const errEl = document.getElementById('owner-pin-error');
+            if (errEl) errEl.classList.add('hidden');
+            document.getElementById('owner-pin-modal')?.classList.remove('hidden');
+        }
+        function closeOwnerPinModal() { document.getElementById('owner-pin-modal')?.classList.add('hidden'); }
+        function toggleApiModal(force) {
+            const m = document.getElementById('api-modal');
+            if (!m) return;
+            const shouldShow = typeof force === 'boolean' ? force : m.classList.contains('hidden');
+            m.classList.toggle('hidden', !shouldShow);
+            if (shouldShow) {
+                hydrateStoredApiKeys();
+            }
+        }
+
+        function openCentralBrain(space = 'creation') {
+            closeAllDrawers();
+            document.getElementById('central-brain-overlay')?.classList.remove('hidden');
+            selectBrainWorkspace(space);
+        }
+        function closeCentralBrain() { document.getElementById('central-brain-overlay')?.classList.add('hidden'); }
+
+        function selectBrainWorkspace(key) {
+            currentBrainSpace = key;
+            currentBrainSelection = { category: '', subcategory: '' };
+            const cfg = BRAIN_CONFIG[key] || BRAIN_CONFIG.creation;
+            ['creation', 'documents', 'programmation', 'assistant'].forEach(k => {
+                const tab = document.getElementById(`brain-tab-${k}`);
+                if (tab) tab.className = k === key
+                    ? 'brain-pillar-card text-left p-3.5 rounded-2xl bg-white text-black border border-white transition space-y-1'
+                    : 'brain-pillar-card text-left p-3.5 rounded-2xl bg-neutral-900 text-white border border-subtle transition space-y-1';
+            });
+            const qEl = document.getElementById('brain-workspace-question');
+            const dEl = document.getElementById('brain-workspace-desc');
+            if (qEl) qEl.textContent = cfg.question;
+            if (dEl) dEl.textContent = cfg.desc;
+            const catGrid = document.getElementById('brain-categories-grid');
+            if (catGrid) {
+                catGrid.innerHTML = cfg.categories.map(cat => `
+                    <button type="button" data-cat-id="${escapeHtml(cat.id)}" onclick="selectBrainCategory('${escapeHtml(cat.id)}')"
+                        class="brain-cat-btn text-left p-3.5 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-subtle text-white transition space-y-1">
+                        <div class="flex items-center gap-2 font-semibold text-xs sm:text-sm">
+                            <i class="fa-solid ${escapeHtml(cat.icon)} text-neutral-300"></i>
+                            <span>${escapeHtml(cat.label)}</span>
+                        </div>
+                        <div class="text-[11px] text-neutral-400">${escapeHtml(cat.desc || '')}</div>
+                    </button>
+                `).join('');
+            }
+            document.getElementById('brain-step-subcategories')?.classList.add('hidden');
+            document.getElementById('brain-workspace-form')?.classList.add('hidden');
+            document.getElementById('brain-loading-box')?.classList.add('hidden');
+            document.getElementById('brain-workspace-result-box')?.classList.add('hidden');
+        }
+
+        function selectBrainCategory(catId) {
+            const cfg = BRAIN_CONFIG[currentBrainSpace];
+            const cat = cfg?.categories.find(c => c.id === catId);
+            if (!cat) return;
+            currentBrainSelection = { category: cat.label, subcategory: '' };
+            document.querySelectorAll('#brain-categories-grid .brain-cat-btn').forEach(btn => {
+                const active = btn.getAttribute('data-cat-id') === catId;
+                btn.className = active
+                    ? 'brain-cat-btn text-left p-3.5 rounded-2xl bg-white text-black border border-white transition space-y-1'
+                    : 'brain-cat-btn text-left p-3.5 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-subtle text-white transition space-y-1';
+            });
+            updateBrainSelectionForm();
+        }
+
+        function selectBrainSubcategory(subLabel) {
+            currentBrainSelection.subcategory = subLabel;
+            updateBrainSelectionForm();
+        }
+
+        function updateBrainSelectionForm() {
+            const summary = document.getElementById('brain-selection-summary');
+            const formEl = document.getElementById('brain-workspace-form');
+            const inputEl = document.getElementById('brain-workspace-input');
+            const label = currentBrainSelection.subcategory
+                ? `${currentBrainSelection.category} • ${currentBrainSelection.subcategory}`
+                : currentBrainSelection.category;
+            if (summary) summary.textContent = `Sélection : ${label}`;
+            if (formEl) {
+                formEl.classList.remove('hidden');
+                formEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            if (inputEl) inputEl.focus();
+        }
+
+        function extractHtmlCodeFromReply(replyText) {
+            const str = String(replyText || '');
+            const match = str.match(/```html\s*([\s\S]*?)```/i) || str.match(/```\s*(<!DOCTYPE[\s\S]*?)```/i);
+            if (match && match[1]) return match[1].trim();
+            if (/^\s*<!DOCTYPE html/i.test(str) || /<html[\s>]/i.test(str)) return str.trim();
+            return '';
+        }
+
+        function setIframeHtmlSafely(iframeEl, htmlContent) {
+            if (!iframeEl) return;
+            iframeEl.srcdoc = '';
+            requestAnimationFrame(() => { iframeEl.srcdoc = htmlContent; });
+        }
+
+        async function executeBrainWorkspaceTask(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('brain-workspace-input');
+            const details = inputEl ? inputEl.value.trim() : '';
+            if (!currentBrainSelection.category || !details) { inputEl?.focus(); return; }
+            const label = currentBrainSelection.subcategory
+                ? `${currentBrainSelection.category} (${currentBrainSelection.subcategory})`
+                : currentBrainSelection.category;
+            const loadingBox = document.getElementById('brain-loading-box');
+            const resultBox = document.getElementById('brain-workspace-result-box');
+            const execBtn = document.getElementById('brain-execute-btn');
+            if (execBtn) execBtn.disabled = true;
+            resultBox?.classList.add('hidden');
+            loadingBox?.classList.remove('hidden');
+            const prompt = `Tu es un designer UI/UX et développeur senior pour le Cerveau central IMARC IA.
+Espace : ${currentBrainSpace.toUpperCase()}
+Catégorie : ${label}
+Demande : ${details}
+Produis un fichier HTML complet, autonome (HTML + CSS + JS intégrés), moderne, visuel avec Tailwind CSS CDN et 100% fonctionnel. Renvoie uniquement le bloc \`\`\`html ... \`\`\`.`;
+            try {
+                const reply = await callIMARCEngine(prompt, '', '', '');
+                let html = extractHtmlCodeFromReply(reply);
+                if (!html) {
+                    const safeHtml = window.marked?.parse ? window.marked.parse(reply) : `<pre>${escapeHtml(reply)}</pre>`;
+                    html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${escapeHtml(label)}</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="bg-zinc-950 text-zinc-100 p-6 font-sans">${safeHtml}</body></html>`;
+                }
+                currentGeneratedArtifact = { title: `${label} - ${details.slice(0, 32)}`, html };
+                document.getElementById('brain-artifact-title').textContent = currentGeneratedArtifact.title;
+                setIframeHtmlSafely(document.getElementById('brain-inline-iframe'), html);
+                const editor = document.getElementById('brain-code-editor');
+                if (editor) editor.value = html;
+                switchBrainResultTab('preview');
+                resultBox?.classList.remove('hidden');
+            } finally {
+                loadingBox?.classList.add('hidden');
+                if (execBtn) execBtn.disabled = false;
+            }
+        }
+
+        function switchBrainResultTab(tab) {
+            const isPreview = tab !== 'code';
+            document.getElementById('brain-result-preview-pane')?.classList.toggle('hidden', !isPreview);
+            document.getElementById('brain-result-code-pane')?.classList.toggle('hidden', isPreview);
+            const pBtn = document.getElementById('brain-view-preview-btn');
+            const cBtn = document.getElementById('brain-view-code-btn');
+            if (pBtn) pBtn.className = isPreview ? 'px-3.5 py-1.5 rounded-xl bg-white text-black text-xs font-bold transition' : 'px-3.5 py-1.5 rounded-xl text-neutral-300 hover:text-white text-xs font-semibold transition';
+            if (cBtn) cBtn.className = !isPreview ? 'px-3.5 py-1.5 rounded-xl bg-white text-black text-xs font-bold transition' : 'px-3.5 py-1.5 rounded-xl text-neutral-300 hover:text-white text-xs font-semibold transition';
+        }
+
+        function applyEditedArtifactCode() {
+            const editor = document.getElementById('brain-code-editor');
+            if (!editor || !currentGeneratedArtifact) return;
+            currentGeneratedArtifact.html = editor.value;
+            setIframeHtmlSafely(document.getElementById('brain-inline-iframe'), editor.value);
+            switchBrainResultTab('preview');
+        }
+
+        function openArtifactFullscreen() {
+            if (!currentGeneratedArtifact) return;
+            document.getElementById('artifact-fullscreen-title').textContent = currentGeneratedArtifact.title;
+            setIframeHtmlSafely(document.getElementById('artifact-fullscreen-iframe'), currentGeneratedArtifact.html);
+            document.getElementById('artifact-fullscreen-modal')?.classList.remove('hidden');
+        }
+
+        function closeArtifactFullscreen() { document.getElementById('artifact-fullscreen-modal')?.classList.add('hidden'); }
+
+        async function refineBrainArtifact(e) {
+            e.preventDefault();
+            const inp = document.getElementById('brain-refine-input');
+            const instruction = inp ? inp.value.trim() : '';
+            if (!instruction || !currentGeneratedArtifact) return;
+            const btn = document.getElementById('brain-refine-btn');
+            const loadingBox = document.getElementById('brain-loading-box');
+            if (btn) btn.disabled = true;
+            loadingBox?.classList.remove('hidden');
+            try {
+                const reply = await callIMARCEngine(`Modifie ce code HTML selon : "${instruction}". Renvoie uniquement \`\`\`html ... \`\`\`.\n\n\`\`\`html\n${currentGeneratedArtifact.html}\n\`\`\``, '', '', '');
+                const newHtml = extractHtmlCodeFromReply(reply);
+                if (newHtml) {
+                    currentGeneratedArtifact.html = newHtml;
+                    setIframeHtmlSafely(document.getElementById('brain-inline-iframe'), newHtml);
+                    const editor = document.getElementById('brain-code-editor');
+                    if (editor) editor.value = newHtml;
+                    if (inp) inp.value = '';
+                }
+            } finally {
+                loadingBox?.classList.add('hidden');
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function downloadCurrentArtifact() {
+            if (!currentGeneratedArtifact) return;
+            const url = URL.createObjectURL(new Blob([currentGeneratedArtifact.html], { type: 'text/html' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'imarc-ia-projet.html';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function closeSidebarFeatureModal() { document.getElementById('sidebar-feature-modal')?.classList.add('hidden'); }
+        function openSidebarFeature(key) {
+            toggleSidebar(false);
+            const modal = document.getElementById('sidebar-feature-modal');
+            const bodyEl = document.getElementById('sidebar-feature-body');
+            const titleEl = document.getElementById('sidebar-feature-title');
+            const subEl = document.getElementById('sidebar-feature-subtitle');
+            const iconEl = document.getElementById('sidebar-feature-icon');
+
+            const meta = {
+                bibliotheque: { title: 'Bibliothèque', sub: 'Vos derniers échanges enregistrés', icon: 'fa-solid fa-table-cells-large' },
+                personnaliser: { title: 'Personnaliser', sub: 'Adaptez IMARC IA à votre façon de travailler', icon: 'fa-solid fa-sliders' },
+                projets: { title: 'Projets', sub: 'Créez vos jeux, apps, sites & documents', icon: 'fa-regular fa-folder-open' },
+                exporter: { title: 'Exporter', sub: 'Sauvegarder la discussion actuelle', icon: 'fa-solid fa-arrow-up-from-bracket' }
+            };
+            const m = meta[key] || { title: key.charAt(0).toUpperCase() + key.slice(1), sub: 'Espace IMARC IA', icon: 'fa-solid fa-sparkles' };
+            if (titleEl) titleEl.textContent = m.title;
+            if (subEl) subEl.textContent = m.sub;
+            if (iconEl) iconEl.innerHTML = `<i class="${m.icon}"></i>`;
+
+            if (key === 'bibliotheque') {
+                const recent = conversationHistory.slice(-10).reverse();
+                bodyEl.innerHTML = recent.length
+                    ? `<div class="space-y-2.5">` + recent.map(item => `
+                        <button type="button" onclick="closeSidebarFeatureModal();" class="w-full text-left p-3.5 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-subtle transition">
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">${item.role === 'user' ? 'Question' : 'IMARC IA'}</div>
+                            <p class="text-sm text-neutral-200 leading-relaxed">${escapeHtml(String(item.content || '').slice(0, 260))}</p>
+                        </button>`).join('') + `</div>`
+                    : `<div class="py-12 text-center space-y-2"><p class="text-sm font-medium text-neutral-200">Aucun élément pour le moment</p><p class="text-xs text-neutral-500">Tes questions et réponses apparaîtront ici automatiquement.</p></div>`;
+            } else if (key === 'personnaliser') {
+                let prefs = {};
+                try { prefs = JSON.parse(localStorage.getItem('imarc_user_prefs_v1') || '{}'); } catch (_) {}
+                const premiumActive = isUserPremium();
+                const tone = (prefs.tone && (premiumActive || (prefs.tone !== 'Détaillé & pro' && prefs.tone !== 'Professeur')))
+                    ? prefs.tone
+                    : 'Direct & clair';
+                const lang = prefs.lang || 'Français';
+                const name = prefs.name || '';
+                const tones = [
+                    { label: 'Direct & clair', premium: false },
+                    { label: 'Amical & simple', premium: false },
+                    { label: 'Détaillé & pro', premium: true },
+                    { label: 'Professeur', premium: true }
+                ];
+                bodyEl.innerHTML = `
+                    <div class="space-y-5">
+                        <div class="p-4 rounded-2xl bg-neutral-900 border border-subtle space-y-2.5">
+                            <label for="pref-user-name" class="text-xs font-semibold uppercase tracking-wider text-neutral-400 block">Comment dois-je vous appeler ?</label>
+                            <input id="pref-user-name" type="text" value="${escapeHtml(name)}" placeholder="Ex : Mohamed" class="w-full bg-neutral-950 border border-subtle focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-neutral-900 border border-subtle space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Style de réponse</div>
+                                <span id="premium-status-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${premiumActive ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' : 'bg-neutral-800 text-neutral-300 border border-neutral-700'}">
+                                    ${premiumActive ? 'PREMIUM ACTIF' : 'PREMIUM REQUIS'}
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5" id="pref-tone-group">
+                                ${tones.map(t => {
+                                    const active = tone === t.label;
+                                    const stateCls = active
+                                        ? 'bg-white text-black border-white'
+                                        : t.premium
+                                            ? 'bg-amber-950/35 text-amber-200 border-amber-500/45 hover:border-amber-400'
+                                            : 'bg-neutral-950 text-neutral-200 border-subtle hover:border-neutral-500';
+                                    return `
+                                    <button type="button" data-tone="${escapeHtml(t.label)}" data-premium="${t.premium ? '1' : '0'}" onclick="selectPrefTone('${escapeHtml(t.label)}')"
+                                        class="w-full h-12 px-3 rounded-2xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 text-center ${stateCls}">
+                                        <span>${escapeHtml(t.label)}</span>
+                                        ${t.premium ? `<i class="fa-solid fa-crown text-[11px] shrink-0 ${active ? 'text-amber-500' : 'text-amber-300'}"></i>` : ''}
+                                    </button>`;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-neutral-900 border border-subtle space-y-2.5">
+                            <label for="pref-user-lang" class="text-xs font-semibold uppercase tracking-wider text-neutral-400 block">Langue préférée</label>
+                            <input id="pref-user-lang" type="text" value="${escapeHtml(lang)}" placeholder="Ex : Français, English, Bambara..." class="w-full bg-neutral-950 border border-subtle focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                            <p class="text-[11px] text-neutral-500 leading-relaxed">Écrivez simplement la langue que vous souhaitez parler, puis enregistrez.</p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-neutral-900 border border-subtle space-y-2.5">
+                            <label for="custom-declarations-input" class="text-xs font-semibold uppercase tracking-wider text-neutral-400 block">Instructions personnalisées</label>
+                            <textarea id="custom-declarations-input" rows="4" placeholder="Ce que IMARC IA doit toujours savoir sur vous ou respecter..." class="w-full bg-neutral-950 border border-subtle focus:border-white rounded-xl p-3 text-sm text-white focus:outline-none resize-none">${escapeHtml(userDeclarations)}</textarea>
+                        </div>
+
+                        <p id="declarations-feedback" class="hidden text-xs text-emerald-300 bg-emerald-950/60 border border-emerald-500/40 rounded-xl px-3 py-2 text-center"></p>
+                        <button type="button" onclick="saveUserDeclarations()" class="w-full py-3 rounded-full bg-white text-black hover:bg-neutral-200 font-bold text-sm transition">Enregistrer la personnalisation</button>
+                    </div>
+                `;
+                window._tempPrefTone = tone;
+            } else if (key === 'projets') {
+                bodyEl.innerHTML = `
+                    <div class="space-y-3">
+                        <p class="text-xs text-neutral-400 leading-relaxed">Lancez directement un espace de création dans le Cerveau central IMARC IA.</p>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="closeSidebarFeatureModal(); openCentralBrain('creation');" class="p-4 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-subtle text-left space-y-1.5 transition">
+                                <i class="fa-solid fa-gamepad text-white text-base"></i>
+                                <div class="text-sm font-semibold text-white">Création</div>
+                                <div class="text-[11px] text-neutral-400">Jeux, apps &amp; sites</div>
+                            </button>
+                            <button type="button" onclick="closeSidebarFeatureModal(); openCentralBrain('documents');" class="p-4 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-subtle text-left space-y-1.5 transition">
+                                <i class="fa-regular fa-file-lines text-white text-base"></i>
+                                <div class="text-sm font-semibold text-white">Documents</div>
+                                <div class="text-[11px] text-neutral-400">CV, rapports, devis</div>
+                            </button>
+                            <button type="button" onclick="closeSidebarFeatureModal(); openCentralBrain('programmation');" class="p-4 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-subtle text-left space-y-1.5 transition">
+                                <i class="fa-solid fa-code text-white text-base"></i>
+                                <div class="text-sm font-semibold text-white">Programmation</div>
+                                <div class="text-[11px] text-neutral-400">Code &amp; interfaces</div>
+                            </button>
+                            <button type="button" onclick="closeSidebarFeatureModal(); openCentralBrain('assistant');" class="p-4 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-subtle text-left space-y-1.5 transition">
+                                <i class="fa-solid fa-list-check text-white text-base"></i>
+                                <div class="text-sm font-semibold text-white">Assistant</div>
+                                <div class="text-[11px] text-neutral-400">Plans &amp; organisation</div>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (key === 'exporter') {
+                bodyEl.innerHTML = `
+                    <div class="space-y-3">
+                        <p class="text-xs text-neutral-400 leading-relaxed">Téléchargez l'historique de la discussion en cours sur votre appareil.</p>
+                        <button type="button" onclick="exportChatHistory('txt')" class="w-full py-3 rounded-full bg-white text-black hover:bg-neutral-200 font-bold text-sm">Télécharger (.TXT)</button>
+                        <button type="button" onclick="exportChatHistory('json')" class="w-full py-3 rounded-full bg-neutral-900 hover:bg-neutral-800 border border-subtle text-white font-semibold text-sm">Télécharger (.JSON)</button>
+                        <p id="export-feedback" class="hidden text-xs text-amber-300 text-center"></p>
+                    </div>
+                `;
+            } else {
+                bodyEl.innerHTML = '<p class="text-sm text-neutral-400 text-center">Espace prêt.</p>';
+            }
+            modal?.classList.remove('hidden');
+        }
+
+        function selectPrefTone(tone) {
+            const isPremiumTone = tone === 'Détaillé & pro' || tone === 'Professeur';
+            if (isPremiumTone && !isUserPremium()) {
+                openPremiumModal(tone);
+                return;
+            }
+            window._tempPrefTone = tone;
+            document.querySelectorAll('#pref-tone-group button').forEach(btn => {
+                const active = btn.getAttribute('data-tone') === tone;
+                const isPremium = btn.getAttribute('data-premium') === '1';
+                const stateCls = active
+                    ? 'bg-white text-black border-white'
+                    : isPremium
+                        ? 'bg-amber-950/35 text-amber-200 border-amber-500/45 hover:border-amber-400'
+                        : 'bg-neutral-950 text-neutral-200 border-subtle hover:border-neutral-500';
+                btn.className = `w-full h-12 px-3 rounded-2xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 text-center ${stateCls}`;
+                const crown = btn.querySelector('.fa-crown');
+                if (crown) {
+                    crown.className = `fa-solid fa-crown text-[11px] shrink-0 ${active ? 'text-amber-500' : 'text-amber-300'}`;
+                }
+            });
+        }
+
+        function selectPrefLang(lang) {
+            const langEl = document.getElementById('pref-user-lang');
+            if (langEl) langEl.value = lang;
+        }
+
+        function saveUserDeclarations() {
+            const ta = document.getElementById('custom-declarations-input');
+            const nameEl = document.getElementById('pref-user-name');
+            const langEl = document.getElementById('pref-user-lang');
+            const name = nameEl ? nameEl.value.trim() : '';
+            const tone = window._tempPrefTone || 'Direct & clair';
+            const lang = langEl && langEl.value.trim() ? langEl.value.trim() : 'Français';
+            try {
+                localStorage.setItem('imarc_user_prefs_v1', JSON.stringify({ name, tone, lang }));
+            } catch (_) {}
+            const rawDecl = ta ? ta.value.trim() : '';
+            const header = [
+                name ? `Nom de l'utilisateur : ${name}` : '',
+                `Style de réponse souhaité : ${tone}`,
+                `Langue préférée : ${lang}`
+            ].filter(Boolean).join('\n');
+            userDeclarations = rawDecl ? `${header}\n${rawDecl}` : header;
+            saveAppState();
+            const fb = document.getElementById('declarations-feedback');
+            if (fb) {
+                fb.textContent = 'Personnalisation enregistrée !';
+                fb.classList.remove('hidden');
+                setTimeout(() => fb.classList.add('hidden'), 2500);
+            }
+        }
+
+        function exportChatHistory(format = 'txt') {
+            const fb = document.getElementById('export-feedback');
+            if (!conversationHistory.length) {
+                if (fb) {
+                    fb.textContent = 'Aucune discussion à exporter pour le moment.';
+                    fb.classList.remove('hidden');
+                }
+                return;
+            }
+            const isJson = format === 'json';
+            const content = isJson
+                ? JSON.stringify(conversationHistory, null, 2)
+                : conversationHistory.map(m => `${m.role === 'user' ? 'Vous' : 'IMARC IA'} :\n${m.content || ''}`).join('\n\n---\n\n');
+            const url = URL.createObjectURL(new Blob([content], { type: isJson ? 'application/json' : 'text/plain;charset=utf-8' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `imarc-ia-discussion.${isJson ? 'json' : 'txt'}`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        async function sendMessage() {
+            if (isSending) return;
+            const input = document.getElementById('user-input');
+            const text = input ? input.value.trim() : '';
+            if (!text && !currentFileBase64) return;
+
+            isSending = true;
+            const sendBtn = document.getElementById('send-btn');
+            if (sendBtn) sendBtn.disabled = true;
+
+            const fileBase64 = currentFileBase64;
+            const fileMime = currentFileMime;
+            const fileDataUrl = currentFileDataUrl;
+            const fileName = currentFile?.name || '';
+
+            if (fileBase64 && fileMime?.startsWith('image/')) {
+                lastSentImageBase64 = fileBase64;
+                lastSentImageMime = fileMime;
+            }
+
+            if (input) input.value = '';
+            removeFile();
+
+            appendUserMessage(text, fileDataUrl, fileName, fileMime);
+            conversationHistory.push({ role: 'user', content: text || `[Fichier : ${fileName}]` });
+            saveAppState();
+
+            const assistantUi = createAssistantPlaceholder();
+            try {
+                const reply = await callIMARCEngine(text, fileBase64, fileMime, fileName);
+                renderMarkdownSafe(assistantUi, reply);
+                conversationHistory.push({ role: 'assistant', content: reply });
+                saveAppState();
+            } catch (err) {
+                renderMarkdownSafe(assistantUi, `Une erreur est survenue : ${err?.message || 'Erreur inconnue'}`);
+            } finally {
+                isSending = false;
+                if (sendBtn) sendBtn.disabled = false;
+                ensureSearchBarUnlocked();
+                const container = document.getElementById('chat-container');
+                if (container) container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        document.getElementById('owner-pin-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const pinInput = document.getElementById('owner-pin-input');
+            if (pinInput?.value.trim() === FIXED_OWNER_PIN) {
+                try { localStorage.setItem('imarc_owner_unlocked', '1'); } catch (_) {}
+                if (pinInput) pinInput.value = '';
+                closeOwnerPinModal();
+                toggleApiModal(true);
+            } else {
+                document.getElementById('owner-pin-error')?.classList.remove('hidden');
+            }
+        });
+        document.getElementById('edge-drawer-handle')?.addEventListener('click', () => toggleRightPanel(true));
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#plus-menu') && !e.target.closest('#plus-btn')) closePlusMenu();
+            if (!e.target.closest('#more-options-menu') && !e.target.closest('#more-options-btn')) closeMoreMenu();
+        });
+
+        syncOwnerApiKeyInputs();
+        checkBackendHealth();
+        loadAppState();
+        hydrateStoredApiKeys();
+
+        Object.assign(window, {
+            toggleSidebar, toggleRightPanel, closeAllDrawers, toggleMoreMenu, closeMoreMenu,
+            openOwnerPinModal, closeOwnerPinModal, toggleApiModal, saveOwnerApiKey, deleteOwnerApiKey,
+            openPremiumModal, closePremiumModal, selectPaymentMethod, openPaymentCheckoutStep, backToPaymentSelect, submitPaymentCheckout, confirmPremiumUpgrade,
+            openCameraModal, closeCameraModal, switchCameraFacing, captureCameraPhoto,
+            openCentralBrain, closeCentralBrain, selectBrainWorkspace, selectBrainCategory, selectBrainSubcategory, executeBrainWorkspaceTask, downloadCurrentArtifact,
+            switchBrainResultTab, applyEditedArtifactCode, openArtifactFullscreen, closeArtifactFullscreen, refineBrainArtifact,
+            openSidebarFeature, closeSidebarFeatureModal, exportChatHistory, saveUserDeclarations,
+            selectPrefTone, selectPrefLang,
+            openSavedThread, deleteSavedThread, activateDeepAnalysis,
+            clearCurrentConversationDisplay, newChat, togglePlusMenu, triggerGallerySelect, triggerDocumentSelect,
+            handleFileUpload, removeFile, toggleVoice, handleKeyPress, sendMessage
+        });
+    </script>
+</body>
+</html>
+```
